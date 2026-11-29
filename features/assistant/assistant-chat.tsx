@@ -781,7 +781,13 @@ export function AssistantChat() {
     const step = chat.intake as IntakeStepKey;
     if (isExtraStep(chat.intake) && text === ta(SKIP_KEY)) return answerExtra(chat, chat.intake, text);
     if (chat.intake === "budget" && text === ta(SKIP_KEY)) return answerBudget(chat, text);
-    if (aiOk.current !== false && Date.now() >= aiDownUntil.current) {
+    let aiDisabled = false;
+    try {
+      aiDisabled = window.localStorage.getItem("realtai.disableAi") === "1";
+    } catch {
+      aiDisabled = false;
+    }
+    if (!aiDisabled && aiOk.current !== false && Date.now() >= aiDownUntil.current) {
       addUserMessage(chat.id, typed);
       setIsSending(true);
       const ai = await askIntakeAi(chat, step, text);
@@ -1096,6 +1102,12 @@ export function AssistantChat() {
 
   async function askIntakeAi(chat: Chat, step: string, answer: string): Promise<IntakeAiResult | null> {
     if (aiOk.current === false || Date.now() < aiDownUntil.current) return null;
+    // Demo/recording switch: localStorage "realtai.disableAi" = "1" uses the built-in flow only.
+    try {
+      if (window.localStorage.getItem("realtai.disableAi") === "1") return null;
+    } catch {
+      // Storage unavailable: carry on with the AI.
+    }
     try {
       const response = await fetch("/api/ai/intake", {
         method: "POST",
@@ -1400,7 +1412,15 @@ export function AssistantChat() {
     ? (["budget", "commute", "space", "weights"] as PriorityFieldKey[]).filter((field) => !confidence[field])
     : [];
 
-  const userLabel = account?.displayName ?? account?.firstName ?? ta("you");
+  // Demo/recording switch: localStorage "realtai.demo" = "1" labels the writer "You" instead of their name.
+  const demoMode = typeof window !== "undefined" && (() => {
+    try {
+      return window.localStorage.getItem("realtai.demo") === "1";
+    } catch {
+      return false;
+    }
+  })();
+  const userLabel = demoMode ? ta("you") : (account?.displayName ?? account?.firstName ?? ta("you"));
 
   const saved = chats.filter((chat) => chat.messages.length > 0);
   const pinnedChats = saved.filter((chat) => chat.pinned);
@@ -1609,7 +1629,7 @@ export function AssistantChat() {
             <div className="w-full max-w-2xl space-y-6">
               <div className="space-y-2 text-center">
                 <h2 className="text-3xl font-semibold tracking-tight">
-                  {timeGreeting(account?.displayName ?? account?.firstName ?? undefined)}
+                  {timeGreeting(demoMode ? undefined : (account?.displayName ?? account?.firstName ?? undefined))}
                 </h2>
                 <p className="text-muted-foreground">{ta(`startLine${pick(8)}` as Parameters<typeof ta>[0])}</p>
                 <p className="text-lg font-medium">{ta("firstQuestion")}</p>
