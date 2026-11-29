@@ -33,6 +33,8 @@ function FeatureCard({
   visual: ReactNode;
 }) {
   const t = useTranslations("home.features");
+  // Keys are built at runtime from FEATURES; they all exist in en.json and sv.json.
+  const k = (key: string) => key as Parameters<typeof t>[0];
   const [open, setOpen] = useState(false);
   const [width, setWidth] = useState(0);
   const [textHeight, setTextHeight] = useState(0);
@@ -99,7 +101,7 @@ function FeatureCard({
         style={{ height: TITLE_BLOCK }}
       >
         <span>
-          <span className="block text-xl font-bold leading-7 tracking-tight">{t(`${featureKey}.title`)}</span>
+          <span className="block text-xl font-bold leading-7 tracking-tight">{t(k(`${featureKey}.title`))}</span>
           <span
             className="motion-ok mt-1 block text-sm leading-5 text-muted-foreground"
             style={{ opacity: open ? 0 : 1, transition: "opacity 200ms ease" }}
@@ -128,10 +130,10 @@ function FeatureCard({
           className="motion-ok space-y-3 pb-5 pt-1"
           style={{ opacity: open ? 1 : 0, transition: `opacity ${open ? "500ms 350ms" : "150ms"} ease` }}
         >
-          <p className="text-[15px] font-semibold leading-snug">{t(`${featureKey}.subtitle`)}</p>
+          <p className="text-[15px] font-semibold leading-snug">{t(k(`${featureKey}.subtitle`))}</p>
           {paragraphs.map((p) => (
             <p key={p} className="text-[13px] leading-relaxed text-muted-foreground">
-              {t(`${featureKey}.${p}`)}
+              {t(k(`${featureKey}.${p}`))}
             </p>
           ))}
         </div>

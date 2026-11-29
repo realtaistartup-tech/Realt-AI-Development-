@@ -5,6 +5,9 @@ export interface Property {
   title: string;
   address: string;
   city: string;
+  /** Where the home is, in WGS84 degrees. The map always starts here. */
+  latitude?: number;
+  longitude?: number;
   /** SEK */
   price: number;
   listingType?: HousingIntent;

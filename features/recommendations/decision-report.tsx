@@ -2,16 +2,18 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { AlertTriangle, ArrowLeft, Check, ChevronDown, Maximize2, Loader2, Map as MapIcon, MapPin, MessageSquare, Share2 } from "lucide-react";
+import { AlertTriangle, ArrowLeft, Check, Maximize2, Loader2, MapPin, MessageSquare, Share2 } from "lucide-react";
 
 import { Link } from "@/i18n/navigation";
 import { Button } from "@/components/ui/button";
 import { Logo } from "@/components/logo";
 import { PrintExpandDetails } from "@/components/print-expand-details";
 import { loadPriorities, loadReportContext, type ReportContext } from "@/hooks/use-priorities-store";
-import { formatArea, formatPrice } from "@/lib/format";
+import { formatPrice } from "@/lib/format";
 import { cn } from "@/lib/utils";
-import type { DecisionReport as DecisionReportData, MatchFactor, MatchResult, PriorityCategory, UserPriorities } from "@/types";
+import type { DecisionReport as DecisionReportData, MatchFactor, MatchResult, UserPriorities } from "@/types";
+import { MapCard } from "./map-card";
+import { ReportSettingsMenu } from "./report-settings-menu";
 import { SaveSearchButton } from "./save-search-button";
 
 type LoadState =
@@ -35,13 +37,6 @@ function scoreTier(score: number): "strong" | "partial" | "weak" {
   if (score >= 80) return "strong";
   if (score >= 60) return "partial";
   return "weak";
-}
-
-/** A factor counts as met when it scores well and is not flagged as a risk. */
-function factorMet(result: MatchResult, category: PriorityCategory): boolean | null {
-  const factor = result.factors.find((f) => f.category === category);
-  if (!factor) return null;
-  return factor.score >= 70 && !factor.isRisk;
 }
 
 type Translate = (key: string, values?: Record<string, string | number>) => string;
@@ -284,32 +279,19 @@ export function DecisionReport() {
     <div ref={reportRef} tabIndex={-1} className="outline-none">
       <PrintExpandDetails />
 
-      {/* Top row: the Realt AI wordmark where the site header shows it, plus save and share */}
+      {/* Top row: the Realt AI wordmark where the site header shows it, plus save, share and settings */}
       <div className="px-4 pt-3 sm:px-6 sm:pt-4">
         <div className="mx-auto flex min-h-14 max-w-6xl flex-wrap items-center justify-between gap-3 px-3 sm:px-5">
-          <div className="flex min-w-0 items-center gap-4">
-            <Link href="/" className="flex shrink-0 items-center" aria-label="Realt AI">
-              <Logo className="h-4 sm:h-5" />
-            </Link>
-            <span className="hidden items-center border-l border-border pl-4 text-sm text-muted-foreground sm:flex">
-              {best?.property.agentLogoUrl ? (
-                // eslint-disable-next-line @next/next/no-img-element -- partner logo from the listing data
-                <img
-                  src={best.property.agentLogoUrl}
-                  alt={best.property.agentName ?? ""}
-                  className="h-5 w-auto max-w-[220px] object-contain dark:invert"
-                />
-              ) : (
-                (best?.property.agentName ?? tr("sampleData"))
-              )}
-            </span>
-          </div>
-          <div className="flex flex-wrap gap-2 print:hidden">
+          <Link href="/" className="flex shrink-0 items-center" aria-label="Realt AI">
+            <Logo className="h-4 sm:h-5" />
+          </Link>
+          <div className="flex flex-wrap items-center gap-2 print:hidden">
             <SaveSearchButton priorities={priorities} />
             <Button variant="outline" size="sm" className="rounded-full" onClick={() => void share()}>
               <Share2 className="h-4 w-4" aria-hidden="true" />
               {copied ? tr("linkCopied") : tr("share")}
             </Button>
+            <ReportSettingsMenu />
           </div>
         </div>
       </div>
@@ -408,10 +390,7 @@ export function DecisionReport() {
                 </div>
               )}
 
-              <div className="flex aspect-square flex-col items-center justify-center gap-2 rounded-3xl border border-dashed border-border text-muted-foreground">
-                <MapIcon className="h-6 w-6" aria-hidden="true" />
-                <span className="text-sm font-medium">{tr("map")}</span>
-              </div>
+              <MapCard property={best?.property} />
             </aside>
           </div>
         </section>
@@ -721,19 +700,7 @@ export function DecisionReport() {
           </aside>
         </section>
 
-        <footer className="flex flex-wrap items-center justify-between gap-6 border-t border-border pt-10">
-          <div>
-            <h2 className="text-2xl font-semibold">{tr("nextHeading")}</h2>
-            <p className="mt-1.5 text-[15px] text-muted-foreground">{tr("nextText")}</p>
-          </div>
-          <div className="flex flex-wrap gap-2 print:hidden">
-            <Button asChild variant="outline" className="rounded-full">
-              <Link href="/assistant">{tr("changeAnswers")}</Link>
-            </Button>
-            <SaveSearchButton priorities={priorities} />
-          </div>
-          <p className="w-full text-xs leading-relaxed text-muted-foreground">{tr("disclaimer")}</p>
-        </footer>
+        <p className="border-t border-border pt-6 text-xs leading-relaxed text-muted-foreground">{tr("disclaimer")}</p>
       </div>
     </div>
   );
