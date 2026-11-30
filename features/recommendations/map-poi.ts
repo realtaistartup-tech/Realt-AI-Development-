@@ -1,6 +1,5 @@
 import { createElement } from "react";
-import { flushSync } from "react-dom";
-import { createRoot } from "react-dom/client";
+import { renderToStaticMarkup } from "react-dom/server";
 import {
   BusFront,
   Coffee,
@@ -74,13 +73,9 @@ const POI_ICONS: Record<string, LucideIcon> = {
 const ICON_PIXELS = 48;
 const ICON_PIXEL_RATIO = 2;
 
-function iconSvg(icon: LucideIcon): string {
-  const host = document.createElement("div");
-  const root = createRoot(host);
-  flushSync(() => root.render(createElement(icon, { size: ICON_PIXELS, color: "#ffffff", strokeWidth: 2.5 })));
-  const svg = host.innerHTML;
-  root.unmount();
-  return svg;
+/** Renders a Lucide icon to SVG markup, for use outside React (map images and markers). */
+export function iconSvg(icon: LucideIcon, size = ICON_PIXELS, color = "#ffffff", strokeWidth = 2.5): string {
+  return renderToStaticMarkup(createElement(icon, { size, color, strokeWidth }));
 }
 
 async function rasterize(svg: string): Promise<ImageData> {

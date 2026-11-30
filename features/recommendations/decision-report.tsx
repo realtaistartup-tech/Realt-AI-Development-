@@ -390,7 +390,7 @@ export function DecisionReport() {
                 </div>
               )}
 
-              <MapCard property={best?.property} />
+              <MapCard property={best?.property} profile={context?.profile} />
             </aside>
           </div>
         </section>

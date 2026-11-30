@@ -1,13 +1,19 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Map as MapIcon, MapPin, Maximize2, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useTheme } from "next-themes";
 
 import { Button } from "@/components/ui/button";
 import type { Property } from "@/types";
+
+import { iconSvg } from "./map-poi";
+import type { LifestyleProfile, NearbyCategoryId } from "./nearby/categories";
+import { NearbyPanel } from "./nearby/nearby-panel";
+import { useNearby } from "./nearby/use-nearby";
+import type { MapRoute } from "./property-map";
 
 const PropertyMap = dynamic(() => import("./property-map").then((mod) => mod.PropertyMap), {
   ssr: false,
@@ -18,19 +24,40 @@ const PropertyMap = dynamic(() => import("./property-map").then((mod) => mod.Pro
 const PREVIEW_ZOOM = 13;
 /** Zoom when the full-screen map opens: street level around the home. */
 const FULLSCREEN_ZOOM = 15;
+/** Size in px of the icon inside the destination marker. */
+const DESTINATION_ICON_SIZE = 18;
 
 /**
  * The map tile on the decision report. Shows a preview centered on the home;
  * clicking it opens a full-screen map that starts at the home and can be
- * zoomed all the way out to the whole world.
+ * zoomed all the way out to the whole world, with the nearest places the
+ * person cares about (from their chat answers) and a route to each.
  */
-export function MapCard({ property }: { property?: Property }) {
+export function MapCard({ property, profile }: { property?: Property; profile?: LifestyleProfile }) {
   const t = useTranslations("report.v2");
   const { resolvedTheme } = useTheme();
   const dark = resolvedTheme !== "light";
   const [open, setOpen] = useState(false);
   const openerRef = useRef<HTMLButtonElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
+  const [selectedId, setSelectedId] = useState<NearbyCategoryId | null>(null);
+  const nearby = useNearby(open, property?.latitude ?? 0, property?.longitude ?? 0, profile);
+  const places = nearby.result?.places;
+  const selected = places?.find((item) => item.category.id === selectedId) ?? places?.[0] ?? null;
+  const unnamed = t("nearby.unnamed");
+
+  const route = useMemo<MapRoute | null>(
+    () =>
+      selected
+        ? {
+            coordinates: selected.route ?? [],
+            destination: selected.position,
+            iconSvg: iconSvg(selected.category.icon, DESTINATION_ICON_SIZE, "currentColor", 2),
+            label: selected.name || unnamed,
+          }
+        : null,
+    [selected, unnamed],
+  );
 
   useEffect(() => {
     if (!open) return;
@@ -75,6 +102,7 @@ export function MapCard({ property }: { property?: Property }) {
           zoom={PREVIEW_ZOOM}
           interactive={false}
           dark={dark}
+          labels={false}
         />
         <button
           ref={openerRef}
@@ -110,8 +138,25 @@ export function MapCard({ property }: { property?: Property }) {
               {t("mapClose")}
             </Button>
           </div>
-          <div className="min-h-0 flex-1">
-            <PropertyMap latitude={latitude} longitude={longitude} label={t("mapLabel", { place })} zoom={FULLSCREEN_ZOOM} dark={dark} />
+          <div className="relative min-h-0 flex-1">
+            <PropertyMap
+              latitude={latitude}
+              longitude={longitude}
+              label={t("mapLabel", { place })}
+              zoom={FULLSCREEN_ZOOM}
+              dark={dark}
+              route={route}
+            />
+            <NearbyPanel
+              result={nearby.result}
+              loading={nearby.loading}
+              failed={nearby.failed}
+              pending={nearby.pending}
+              unavailable={nearby.unavailable}
+              mode={nearby.mode}
+              selected={selected}
+              onSelect={(item) => setSelectedId(item.category.id)}
+            />
           </div>
         </div>
       )}

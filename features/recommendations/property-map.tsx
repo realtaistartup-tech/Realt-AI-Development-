@@ -1,7 +1,15 @@
 "use client";
 
-import { useEffect, useRef } from "react";
-import { Map as MapLibreMap, Marker, NavigationControl, type StyleSpecification } from "maplibre-gl";
+import { useEffect, useRef, useState } from "react";
+import type { Feature, LineString } from "geojson";
+import {
+  LngLatBounds,
+  Map as MapLibreMap,
+  Marker,
+  NavigationControl,
+  type GeoJSONSource,
+  type StyleSpecification,
+} from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
 
 import { cn } from "@/lib/utils";
@@ -23,7 +31,7 @@ const PALETTE = {
   dark: {
     background: "#0a0a0a",
     park: "#0f0f0f",
-    water: "#151515",
+    water: "#0c1a2e",
     building: "#121212",
     minorRoad: "#1c1c1c",
     majorRoad: "#262626",
@@ -32,11 +40,12 @@ const PALETTE = {
     label: "#6e6e6e",
     labelHalo: "#0a0a0a",
     poi: "#8a8a8a",
+    route: "#3b82f6",
   },
   light: {
     background: "#ffffff",
     park: "#f7f7f7",
-    water: "#ececec",
+    water: "#cfe3f6",
     building: "#f3f3f3",
     minorRoad: "#ebebeb",
     majorRoad: "#dddddd",
@@ -45,6 +54,7 @@ const PALETTE = {
     label: "#8a8a8a",
     labelHalo: "#ffffff",
     poi: "#7a7a7a",
+    route: "#2563eb",
   },
 } as const;
 
@@ -98,6 +108,18 @@ function buildStyle(dark: boolean, labels: boolean): StyleSpecification {
       { id: "background", type: "background", paint: { "background-color": c.background } },
       { id: "park", type: "fill", source: "osm", "source-layer": "park", paint: { "fill-color": c.park } },
       { id: "water", type: "fill", source: "osm", "source-layer": "water", paint: { "fill-color": c.water } },
+      {
+        id: "waterway",
+        type: "line",
+        source: "osm",
+        "source-layer": "waterway",
+        minzoom: 8,
+        layout: { "line-cap": "round", "line-join": "round" },
+        paint: {
+          "line-color": c.water,
+          "line-width": ["interpolate", ["exponential", 1.4], ["zoom"], 8, 0.5, 13, 1.5, 18, 8],
+        },
+      },
       {
         id: "building",
         type: "fill",
@@ -178,8 +200,21 @@ export interface PropertyMapProps {
   dark?: boolean;
   /** Show street and place names. */
   labels?: boolean;
+  /** A route from the home to a place, drawn as a blue line with a marker at the end. */
+  route?: MapRoute | null;
   className?: string;
 }
+
+export interface MapRoute {
+  coordinates: [number, number][];
+  destination: [number, number];
+  /** Inner SVG markup for the destination marker's icon. */
+  iconSvg: string;
+  /** Read out by screen readers on the destination marker. */
+  label: string;
+}
+
+const ROUTE_SOURCE = "route";
 
 /**
  * Map centered on a home, built on MapLibre GL.
@@ -193,9 +228,11 @@ export function PropertyMap({
   interactive = true,
   dark = true,
   labels = true,
+  route = null,
   className,
 }: PropertyMapProps) {
   const containerRef = useRef<HTMLDivElement>(null);
+  const [map, setMap] = useState<MapLibreMap | null>(null);
 
   useEffect(() => {
     const container = containerRef.current;
@@ -209,7 +246,8 @@ export function PropertyMap({
       minZoom: WORLD_ZOOM,
       maxZoom: MAX_ZOOM,
       interactive,
-      attributionControl: { compact: true },
+      // The small preview has no room for the credit line; the full-screen map shows it.
+      attributionControl: interactive ? { compact: true } : false,
     });
     if (interactive) {
       map.addControl(new NavigationControl({ showCompass: false }), "bottom-right");
@@ -231,23 +269,85 @@ export function PropertyMap({
           for (const layer of poiLayers("osm", FONT, { icon: colors.poi, label: colors.label, halo: colors.labelHalo })) {
             map.addLayer(layer);
           }
-        }).catch((error: unknown) => {
-          console.warn("[realt-map] poi failed", error);
+        }).catch(() => {
+          // Without the icons the map still works; it just shows no places.
         });
       });
     }
 
-    (window as unknown as { __realtMap?: MapLibreMap }).__realtMap = map; // TEMP debug
     // The container can change size (opening full screen, rotating a phone).
     const observer = new ResizeObserver(() => map.resize());
     observer.observe(container);
+    map.once("load", () => {
+      if (active) setMap(map);
+    });
 
     return () => {
       active = false;
+      setMap(null);
       observer.disconnect();
       map.remove();
     };
   }, [latitude, longitude, label, zoom, interactive, dark, labels]);
+
+  // Route to the chosen place: a blue line on a thin outline, a marker at the end, and the view fitted to it.
+  useEffect(() => {
+    if (!map) return;
+    const colors = dark ? PALETTE.dark : PALETTE.light;
+    const data: Feature<LineString> = {
+      type: "Feature",
+      properties: {},
+      geometry: { type: "LineString", coordinates: route?.coordinates ?? [] },
+    };
+    const source = map.getSource(ROUTE_SOURCE) as GeoJSONSource | undefined;
+    if (source) {
+      source.setData(data);
+    } else {
+      map.addSource(ROUTE_SOURCE, { type: "geojson", data });
+      const below = map.getLayer("road-label") ? "road-label" : undefined;
+      map.addLayer(
+        {
+          id: "route-outline",
+          type: "line",
+          source: ROUTE_SOURCE,
+          layout: { "line-cap": "round", "line-join": "round" },
+          paint: { "line-color": colors.background, "line-width": 9 },
+        },
+        below,
+      );
+      map.addLayer(
+        {
+          id: "route-line",
+          type: "line",
+          source: ROUTE_SOURCE,
+          layout: { "line-cap": "round", "line-join": "round" },
+          paint: { "line-color": colors.route, "line-width": 5 },
+        },
+        below,
+      );
+    }
+
+    if (!route) return;
+    const element = document.createElement("div");
+    element.innerHTML = `<span class="flex h-10 w-10 items-center justify-center rounded-full bg-foreground text-background shadow-lg ring-4 ring-foreground/15">${route.iconSvg}</span>`;
+    element.setAttribute("role", "img");
+    element.setAttribute("aria-label", route.label);
+    const marker = new Marker({ element }).setLngLat(route.destination).addTo(map);
+
+    const bounds = new LngLatBounds([longitude, latitude], [longitude, latitude]);
+    for (const point of route.coordinates) bounds.extend(point);
+    bounds.extend(route.destination);
+    const narrow = map.getContainer().clientWidth < 640;
+    map.fitBounds(bounds, {
+      padding: narrow ? { top: 60, right: 40, bottom: 300, left: 40 } : { top: 80, right: 80, bottom: 80, left: 380 },
+      maxZoom: 16,
+      duration: 800,
+    });
+
+    return () => {
+      marker.remove();
+    };
+  }, [map, route, dark, latitude, longitude]);
 
   return (
     <div
