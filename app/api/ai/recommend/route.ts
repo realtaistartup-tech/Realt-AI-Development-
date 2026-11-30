@@ -40,7 +40,7 @@ export async function POST(request: Request) {
   let properties = await getPropertyRepository().listAll();
   if (audience === "broker") {
     // Realt AI Work: only the signed-in agency's own listings.
-    const office = brokerFromRequest(request);
+    const office = await brokerFromRequest(request);
     if (!office) {
       return NextResponse.json({ error: "Agency sign-in required." }, { status: 401 });
     }

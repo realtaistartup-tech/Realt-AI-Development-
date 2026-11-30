@@ -29,7 +29,7 @@ const cookieOptions = {
 
 /** The signed-in agency, or 401. */
 export async function GET(request: Request) {
-  const office = brokerFromRequest(request);
+  const office = await brokerFromRequest(request);
   if (!office) return NextResponse.json({ office: null }, { status: 401 });
   return NextResponse.json({ office });
 }
@@ -49,7 +49,7 @@ export async function POST(request: Request) {
   const parsed = loginSchema.safeParse(body);
   if (!parsed.success) return NextResponse.json({ error: "invalid" }, { status: 400 });
 
-  const office = verifyOffice(parsed.data.name, parsed.data.city, parsed.data.code);
+  const office = await verifyOffice(parsed.data.name, parsed.data.city, parsed.data.code);
   const token = office ? createBrokerSession(office.id) : null;
   if (!office || !token) return NextResponse.json({ error: "invalid" }, { status: 401 });
 

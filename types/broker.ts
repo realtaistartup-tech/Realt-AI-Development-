@@ -4,6 +4,10 @@ export interface BrokerOfficeInfo {
   name: string;
   /** The town the agency works in; the chat searches here automatically. */
   city: string;
-  latitude: number;
-  longitude: number;
+}
+
+/** An agency as the admin page lists it. */
+export interface BrokerOfficeAdmin extends BrokerOfficeInfo {
+  active: boolean;
+  createdAt: string;
 }
