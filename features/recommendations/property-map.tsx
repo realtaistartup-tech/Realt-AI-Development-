@@ -233,6 +233,8 @@ export function PropertyMap({
 }: PropertyMapProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const [map, setMap] = useState<MapLibreMap | null>(null);
+  /** The map currently on screen; cleared the moment it is removed (theme or language change). */
+  const liveMapRef = useRef<MapLibreMap | null>(null);
 
   useEffect(() => {
     const container = containerRef.current;
@@ -278,12 +280,14 @@ export function PropertyMap({
     // The container can change size (opening full screen, rotating a phone).
     const observer = new ResizeObserver(() => map.resize());
     observer.observe(container);
+    liveMapRef.current = map;
     map.once("load", () => {
       if (active) setMap(map);
     });
 
     return () => {
       active = false;
+      liveMapRef.current = null;
       setMap(null);
       observer.disconnect();
       map.remove();
@@ -292,7 +296,8 @@ export function PropertyMap({
 
   // Route to the chosen place: a blue line on a thin outline, a marker at the end, and the view fitted to it.
   useEffect(() => {
-    if (!map) return;
+    // Skip a map that was just removed; the new one triggers this again once it has loaded.
+    if (!map || liveMapRef.current !== map) return;
     const colors = dark ? PALETTE.dark : PALETTE.light;
     const data: Feature<LineString> = {
       type: "Feature",
