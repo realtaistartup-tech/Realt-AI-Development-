@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 
+import { brokerFromRequest } from "@/lib/broker/session";
 import { recommendationRequestSchema } from "@/lib/validation";
 import { checkRateLimit, getClientKey } from "@/lib/rate-limit";
 import { getPropertyRepository } from "@/services/persistence";
@@ -35,8 +36,16 @@ export async function POST(request: Request) {
     );
   }
 
-  const { priorities, confidence } = parsed.data;
-  const properties = await getPropertyRepository().listAll();
+  const { priorities, confidence, audience } = parsed.data;
+  let properties = await getPropertyRepository().listAll();
+  if (audience === "broker") {
+    // Realt AI Work: only the signed-in agency's own listings.
+    const office = brokerFromRequest(request);
+    if (!office) {
+      return NextResponse.json({ error: "Agency sign-in required." }, { status: 401 });
+    }
+    properties = properties.filter((property) => property.officeId === office.id);
+  }
   const report = buildDecisionReport(priorities, confidence ?? FULLY_CONFIRMED, properties);
 
   return NextResponse.json(report, { status: 200 });

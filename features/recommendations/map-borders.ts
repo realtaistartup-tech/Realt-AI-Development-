@@ -50,6 +50,24 @@ const KOSOVO_AREA: Polygon = {
 };
 
 /**
+ * Box around Kosovo. Zoomed far out the borders carry no country codes, but
+ * the Kosovo–Serbia line is marked as disputed: a disputed border fully
+ * inside this box is that line.
+ */
+const KOSOVO_ZONE: Polygon = {
+  type: "Polygon",
+  coordinates: [
+    [
+      [19.6, 41.6],
+      [22.3, 41.6],
+      [22.3, 43.6],
+      [19.6, 43.6],
+      [19.6, 41.6],
+    ],
+  ],
+};
+
+/**
  * Border sides are ISO 3166-1 alpha-3 codes in the tile data: Kosovo is
  * "XKK", Serbia "SRB". Some Kosovo–Serbia segments have no code on the
  * Serbian side, so a missing side next to Kosovo counts as Serbia.
@@ -74,13 +92,14 @@ export function countryBorderFilter(): LineLayer["filter"] {
         "any",
         ["all", isKosovo("adm0_l"), isSerbiaOrMissing("adm0_r")],
         ["all", isKosovo("adm0_r"), isSerbiaOrMissing("adm0_l")],
+        ["all", ["==", ["get", "disputed"], 1], ["within", KOSOVO_ZONE]],
       ],
     ],
   ];
 }
 
-/** Place labels, minus the "Kosovo" country label. */
-export function placeLabelFilter(): SymbolLayer["filter"] {
+/** True for every place label except the "Kosovo" country label. */
+export function placeLabelFilter(): ExpressionSpecification {
   return [
     "!",
     [
@@ -91,12 +110,17 @@ export function placeLabelFilter(): SymbolLayer["filter"] {
   ];
 }
 
-/** Name to show: Serbian inside Kosovo, the local name everywhere else. */
-export function placeName(): TextField {
+/**
+ * Name to show: Serbian inside Kosovo; elsewhere the name in the page's
+ * language when the map has it, else the English name, else the local name.
+ * Keeps the map readable (no Arabic or Cyrillic for a Swedish reader) while
+ * keeping å, ä and ö, which the map's "name:latin" field drops.
+ */
+export function placeName(language: string): TextField {
   return [
     "case",
     ["within", KOSOVO_AREA],
     ["coalesce", ["get", "name:sr-Latn"], ["get", "name:sr"], ["get", "name"]],
-    ["get", "name"],
+    ["coalesce", ["get", `name:${language}`], ["get", "name:en"], ["get", "name"]],
   ];
 }

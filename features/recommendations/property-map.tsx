@@ -26,43 +26,68 @@ const TILE_SOURCE = "https://tiles.openfreemap.org/planet";
 const GLYPHS = "https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf";
 const FONT = ["Noto Sans Regular"];
 
-/** Map colors. A map style needs concrete colors, so they live here, not in CSS tokens. */
+/**
+ * Map colors, in the spirit of Apple Maps: slate land with green parks and
+ * blue water in dark mode, warm white land in light mode. A map style needs
+ * concrete colors, so they live here, not in CSS tokens.
+ */
 const PALETTE = {
   dark: {
-    background: "#0a0a0a",
-    park: "#0f0f0f",
-    water: "#0c1a2e",
-    building: "#121212",
-    minorRoad: "#1c1c1c",
-    majorRoad: "#262626",
-    rail: "#1f1f1f",
-    border: "#2a2a2a",
-    label: "#6e6e6e",
-    labelHalo: "#0a0a0a",
-    poi: "#8a8a8a",
-    route: "#3b82f6",
+    background: "#2a313b",
+    park: "#2b4a3f",
+    wood: "#284438",
+    water: "#1f3a70",
+    building: "#333b46",
+    minorRoad: "#3e4754",
+    majorRoad: "#59636f",
+    rail: "#4b5361",
+    border: "#9a6f8e",
+    label: "#e3e6ea",
+    labelHalo: "#1f252d",
+    countryLabel: "#d3b3c8",
+    route: "#0a84ff",
   },
   light: {
-    background: "#ffffff",
-    park: "#f7f7f7",
-    water: "#cfe3f6",
-    building: "#f3f3f3",
-    minorRoad: "#ebebeb",
-    majorRoad: "#dddddd",
-    rail: "#e4e4e4",
-    border: "#d0d0d0",
-    label: "#8a8a8a",
+    background: "#f3f1ec",
+    park: "#cde8c0",
+    wood: "#bfe0b1",
+    water: "#9ecbf1",
+    building: "#e5e1da",
+    minorRoad: "#ffffff",
+    majorRoad: "#f8d98a",
+    rail: "#c9c4bc",
+    border: "#b48aa6",
+    label: "#3f4650",
     labelHalo: "#ffffff",
-    poi: "#7a7a7a",
-    route: "#2563eb",
+    countryLabel: "#8f6383",
+    route: "#007aff",
   },
 } as const;
+
+/**
+ * Satellite and aerial photos from Esri World Imagery. With a key from a free
+ * ArcGIS Location Platform account (2 million tiles a month free, commercial
+ * use allowed) the licensed static tiles service is used. Without a key, Esri's
+ * public tile URL is used, which is only for local testing: set the key
+ * before launch.
+ */
+const ARCGIS_API_KEY = process.env.NEXT_PUBLIC_ARCGIS_API_KEY;
+const SATELLITE_TILES = ARCGIS_API_KEY
+  ? `https://static-map-tiles-api.arcgis.com/arcgis/rest/services/static-basemap-tiles-service/v1/arcgis/imagery/static/tile/{z}/{y}/{x}?token=${ARCGIS_API_KEY}`
+  : "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}";
+const SATELLITE_ATTRIBUTION = "Esri, Maxar, Earthstar Geographics, and the GIS User Community";
+/** Labels over photos: white text with a dark outline, readable on any image. */
+const SATELLITE_LABELS = { label: "#ffffff", labelHalo: "#000000", countryLabel: "#ffffff" } as const;
 
 const MAJOR_ROADS = ["motorway", "trunk", "primary", "secondary", "tertiary"];
 const MINOR_ROADS = ["minor", "service", "track"];
 
-function buildStyle(dark: boolean, labels: boolean): StyleSpecification {
-  const c = dark ? PALETTE.dark : PALETTE.light;
+/** Zoom levels where each kind of place name starts to show, from country down to neighbourhood. */
+const LABEL_ZOOM = { capital: 4, city: 6, town: 9, local: 12 } as const;
+
+function buildStyle(dark: boolean, labels: boolean, satellite: boolean, language: string): StyleSpecification {
+  const palette = dark ? PALETTE.dark : PALETTE.light;
+  const c = satellite ? { ...palette, ...SATELLITE_LABELS } : palette;
   const labelLayers: StyleSpecification["layers"] = [
     {
       id: "road-label",
@@ -72,23 +97,69 @@ function buildStyle(dark: boolean, labels: boolean): StyleSpecification {
       minzoom: 14,
       layout: {
         "symbol-placement": "line",
-        "text-field": placeName(),
+        "text-field": placeName(language),
         "text-font": FONT,
         "text-size": 12,
       },
       paint: { "text-color": c.label, "text-halo-color": c.labelHalo, "text-halo-width": 1.5 },
     },
+    // Far out: only countries. Closer: capitals, then cities, towns and finally
+    // neighbourhoods. States, provinces and continents are never labelled.
     {
-      id: "place-label",
+      id: "place-country",
       type: "symbol",
       source: "osm",
       "source-layer": "place",
-      filter: placeLabelFilter(),
+      maxzoom: 8,
+      filter: ["all", ["==", ["get", "class"], "country"], placeLabelFilter()],
       layout: {
-        "text-field": placeName(),
+        "text-field": placeName(language),
         "text-font": FONT,
-        "text-size": ["interpolate", ["linear"], ["zoom"], 3, 11, 12, 14],
+        "text-size": ["interpolate", ["linear"], ["zoom"], 2, 10, 6, 14],
+        "text-transform": "uppercase",
+        "text-letter-spacing": 0.1,
+        "text-max-width": 7,
       },
+      paint: { "text-color": c.countryLabel, "text-halo-color": c.labelHalo, "text-halo-width": 1.5 },
+    },
+    {
+      id: "place-capital",
+      type: "symbol",
+      source: "osm",
+      "source-layer": "place",
+      minzoom: LABEL_ZOOM.capital,
+      filter: ["all", ["==", ["get", "class"], "city"], ["==", ["get", "capital"], 2]],
+      layout: { "text-field": placeName(language), "text-font": FONT, "text-size": 13 },
+      paint: { "text-color": c.label, "text-halo-color": c.labelHalo, "text-halo-width": 1.5 },
+    },
+    {
+      id: "place-city",
+      type: "symbol",
+      source: "osm",
+      "source-layer": "place",
+      minzoom: LABEL_ZOOM.city,
+      filter: ["all", ["==", ["get", "class"], "city"], ["!=", ["get", "capital"], 2]],
+      layout: { "text-field": placeName(language), "text-font": FONT, "text-size": 13 },
+      paint: { "text-color": c.label, "text-halo-color": c.labelHalo, "text-halo-width": 1.5 },
+    },
+    {
+      id: "place-town",
+      type: "symbol",
+      source: "osm",
+      "source-layer": "place",
+      minzoom: LABEL_ZOOM.town,
+      filter: ["==", ["get", "class"], "town"],
+      layout: { "text-field": placeName(language), "text-font": FONT, "text-size": 12 },
+      paint: { "text-color": c.label, "text-halo-color": c.labelHalo, "text-halo-width": 1.5 },
+    },
+    {
+      id: "place-local",
+      type: "symbol",
+      source: "osm",
+      "source-layer": "place",
+      minzoom: LABEL_ZOOM.local,
+      filter: ["match", ["get", "class"], ["village", "hamlet", "suburb", "quarter", "neighbourhood"], true, false],
+      layout: { "text-field": placeName(language), "text-font": FONT, "text-size": 12 },
       paint: { "text-color": c.label, "text-halo-color": c.labelHalo, "text-halo-width": 1.5 },
     },
   ];
@@ -103,9 +174,50 @@ function buildStyle(dark: boolean, labels: boolean): StyleSpecification {
         attribution:
           '<a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a> &copy; <a href="https://www.openmaptiles.org/" target="_blank" rel="noopener">OpenMapTiles</a> &copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>',
       },
+      ...(satellite
+        ? {
+            satellite: {
+              type: "raster" as const,
+              tiles: [SATELLITE_TILES],
+              tileSize: 256,
+              maxzoom: 19,
+              attribution: SATELLITE_ATTRIBUTION,
+            },
+          }
+        : {}),
     },
-    layers: [
+    layers: satellite
+      ? [
+          { id: "satellite", type: "raster", source: "satellite" },
+          {
+            id: "border",
+            type: "line",
+            source: "osm",
+            "source-layer": "boundary",
+            filter: countryBorderFilter(),
+            paint: { "line-color": "#ffffff", "line-opacity": 0.5, "line-width": 1 },
+          },
+          ...(labels ? labelLayers : []),
+        ]
+      : [
       { id: "background", type: "background", paint: { "background-color": c.background } },
+      // Grass, woods, parks and pitches in green so people can see where the green areas are.
+      {
+        id: "landcover-green",
+        type: "fill",
+        source: "osm",
+        "source-layer": "landcover",
+        filter: ["match", ["get", "class"], ["grass", "wood", "wetland"], true, false],
+        paint: { "fill-color": ["match", ["get", "class"], "wood", c.wood, c.park] },
+      },
+      {
+        id: "landuse-green",
+        type: "fill",
+        source: "osm",
+        "source-layer": "landuse",
+        filter: ["match", ["get", "class"], ["cemetery", "pitch", "playground", "stadium"], true, false],
+        paint: { "fill-color": c.park },
+      },
       { id: "park", type: "fill", source: "osm", "source-layer": "park", paint: { "fill-color": c.park } },
       { id: "water", type: "fill", source: "osm", "source-layer": "water", paint: { "fill-color": c.water } },
       {
@@ -172,7 +284,7 @@ function buildStyle(dark: boolean, labels: boolean): StyleSpecification {
         },
       },
       ...(labels ? labelLayers : []),
-    ],
+        ],
   };
 }
 
@@ -200,6 +312,10 @@ export interface PropertyMapProps {
   dark?: boolean;
   /** Show street and place names. */
   labels?: boolean;
+  /** Satellite and aerial photos instead of the drawn map. */
+  satellite?: boolean;
+  /** Language for place names ("sv", "en"), the page's language. */
+  language?: string;
   /** A route from the home to a place, drawn as a blue line with a marker at the end. */
   route?: MapRoute | null;
   className?: string;
@@ -207,6 +323,8 @@ export interface PropertyMapProps {
 
 export interface MapRoute {
   coordinates: [number, number][];
+  /** No real route: draw a dashed straight line instead. */
+  estimated: boolean;
   destination: [number, number];
   /** Inner SVG markup for the destination marker's icon. */
   iconSvg: string;
@@ -228,6 +346,8 @@ export function PropertyMap({
   interactive = true,
   dark = true,
   labels = true,
+  satellite = false,
+  language = "en",
   route = null,
   className,
 }: PropertyMapProps) {
@@ -242,7 +362,7 @@ export function PropertyMap({
 
     const map = new MapLibreMap({
       container,
-      style: buildStyle(dark, labels),
+      style: buildStyle(dark, labels, satellite, language),
       center: [longitude, latitude],
       zoom,
       minZoom: WORLD_ZOOM,
@@ -268,7 +388,10 @@ export function PropertyMap({
       map.once("load", () => {
         void addPoiIcons(map).then(() => {
           if (!active) return;
-          for (const layer of poiLayers("osm", FONT, { icon: colors.poi, label: colors.label, halo: colors.labelHalo })) {
+          const poiColors = satellite
+            ? { label: SATELLITE_LABELS.label, halo: SATELLITE_LABELS.labelHalo }
+            : { label: colors.label, halo: colors.labelHalo };
+          for (const layer of poiLayers("osm", FONT, poiColors, language)) {
             map.addLayer(layer);
           }
         }).catch(() => {
@@ -292,7 +415,7 @@ export function PropertyMap({
       observer.disconnect();
       map.remove();
     };
-  }, [latitude, longitude, label, zoom, interactive, dark, labels]);
+  }, [latitude, longitude, label, zoom, interactive, dark, labels, satellite, language]);
 
   // Route to the chosen place: a blue line on a thin outline, a marker at the end, and the view fitted to it.
   useEffect(() => {
@@ -301,7 +424,7 @@ export function PropertyMap({
     const colors = dark ? PALETTE.dark : PALETTE.light;
     const data: Feature<LineString> = {
       type: "Feature",
-      properties: {},
+      properties: { estimated: route?.estimated ?? false },
       geometry: { type: "LineString", coordinates: route?.coordinates ?? [] },
     };
     const source = map.getSource(ROUTE_SOURCE) as GeoJSONSource | undefined;
@@ -325,8 +448,20 @@ export function PropertyMap({
           id: "route-line",
           type: "line",
           source: ROUTE_SOURCE,
+          filter: ["!=", ["get", "estimated"], true],
           layout: { "line-cap": "round", "line-join": "round" },
           paint: { "line-color": colors.route, "line-width": 5 },
+        },
+        below,
+      );
+      map.addLayer(
+        {
+          id: "route-line-estimated",
+          type: "line",
+          source: ROUTE_SOURCE,
+          filter: ["==", ["get", "estimated"], true],
+          layout: { "line-cap": "round", "line-join": "round" },
+          paint: { "line-color": colors.route, "line-width": 4, "line-dasharray": [1, 2] },
         },
         below,
       );

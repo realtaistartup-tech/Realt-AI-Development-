@@ -24,7 +24,7 @@ type LoadState =
 
 /** Order the chat's lifestyle answers are shown in (matches the assistant's question order). */
 const PROFILE_ORDER = [
-  "reason", "current", "pets", "hobbies", "network", "work", "transport", "parking", "vibe", "schools", "future",
+  "reason", "current", "pets", "hobbies", "network", "networkAddress", "work", "workAddress", "transport", "parking", "vibe", "schools", "future",
   "housing", "outdoor", "environment", "accessibility", "condition", "contract", "rentalTerms", "mustHaves",
   "moveIn", "stayLength", "financing", "monthly", "moneyPriority",
 ] as const;
@@ -106,7 +106,8 @@ export function DecisionReport() {
   const load = useCallback(() => {
     setState({ status: "loading" });
     const loaded = loadPriorities();
-    setContext(loadReportContext());
+    const reportContext = loadReportContext();
+    setContext(reportContext);
     if (!loaded) {
       setState({ status: "missing-priorities" });
       return;
@@ -114,7 +115,11 @@ export function DecisionReport() {
     fetch("/api/ai/recommend", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ priorities: loaded.priorities, confidence: loaded.confidence }),
+      body: JSON.stringify({
+        priorities: loaded.priorities,
+        confidence: loaded.confidence,
+        audience: reportContext?.audience,
+      }),
     })
       .then(async (response) => {
         if (!response.ok) throw new Error(t("error.generic"));

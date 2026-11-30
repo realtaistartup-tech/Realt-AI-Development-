@@ -41,6 +41,8 @@ export type IntakeStep = (typeof INTAKE_STEPS)[number];
 
 export const intakeTurnRequestSchema = z.object({
   locale: z.enum(["en", "sv"]),
+  /** "broker" = Realt AI Work: an estate agent types on behalf of a buying client at the agency. */
+  audience: z.enum(["seeker", "broker"]).optional(),
   step: z.enum(INTAKE_STEPS),
   /** What is already known, as short plain sentences. */
   known: z.array(z.string().max(300)).max(40),
@@ -150,10 +152,14 @@ const STEP_GOALS: Record<IntakeStep, string> = {
   weights: "What matters most to them in a home.",
 };
 
-function buildSystemPrompt(locale: "en" | "sv"): string {
+const BROKER_CONTEXT = `
+IMPORTANT, WHO YOU TALK TO: you are inside Realt AI Work at an estate agency. The person typing is the estate agent, describing a client who wants to BUY a home in the agency's town. The agent writes about the client in the third person ("the client", "kunden", "he/she/they", "han/hon/hen/de", "kunden och hans sambo"). Treat the client as the person who will live there: "kunden och hans sambo" means a couple of 2 people, "kunden med två barn" means a family. Never treat the agent as part of the household.
+In "reply" and "followUp", talk to the agent and refer to the client in the third person ("kunden"/"the client", or "de"/"they" for the household). Never address the client as "you"/"du". Keep insights relevant to buying.`;
+
+function buildSystemPrompt(locale: "en" | "sv", audience: "seeker" | "broker" = "seeker"): string {
   const language = locale === "sv" ? "Swedish" : "English";
   return `You are Realt AI Assistant, a warm, sharp housing advisor in a chat, talking to someone who is searching for a home in Sweden. Sound like a thoughtful human advisor, never like a form.
-Write every user-facing string ("reply", "followUp") in ${language}.
+Write every user-facing string ("reply", "followUp") in ${language}.${audience === "broker" ? BROKER_CONTEXT : ""}
 
 Each turn you receive the step being answered, what is already known, the recent conversation and the user's latest answer. Read the WHOLE answer carefully, including side remarks (extra places, conditions, exceptions), and respond to what they actually said.
 
@@ -178,7 +184,7 @@ export async function runIntakeTurn(input: IntakeTurnRequest): Promise<IntakeTur
   ].join("\n\n");
   try {
     const raw = await requestStructuredCompletion<IntakeTurnResult>({
-      systemPrompt: buildSystemPrompt(input.locale),
+      systemPrompt: buildSystemPrompt(input.locale, input.audience),
       userInput,
       jsonSchema: SCHEMA as unknown as Record<string, unknown>,
       schemaName: "intake_turn",

@@ -1,7 +1,7 @@
 import { VectorTile } from "@mapbox/vector-tile";
 import { PbfReader } from "pbf";
 
-import { matchesCategory, type NearbyCategory, type TravelMode } from "./categories";
+import { matchesCategory, type NearbyCategory, type PersonalPlace, type TravelMode } from "./categories";
 
 /**
  * Finds the nearest place in each category around a home, then the route
@@ -23,6 +23,20 @@ const ZOOM = 14;
 const MAX_RINGS = 3;
 const OVERPASS_SERVERS = ["https://overpass-api.de/api/interpreter", "https://overpass.private.coffee/api/interpreter"];
 const OVERPASS_TIMEOUT_MS = 15000;
+/** Give up on a route after this long and show an estimate instead. */
+const ROUTE_TIMEOUT_MS = 6000;
+/** At most this many route requests at once, so the free servers don't turn us away. */
+const MAX_PARALLEL_ROUTES = 3;
+/** Roads are rarely straight: estimated route length = straight line × this. */
+const DETOUR_FACTOR = 1.3;
+/** Average speeds for estimates, km/h. */
+const ESTIMATE_SPEED_KMH: Record<TravelMode, number> = { foot: 5, bike: 15, car: 40 };
+
+/** Nominatim (OpenStreetMap's own address search): at most one request per second. */
+const GEOCODER = "https://nominatim.openstreetmap.org/search";
+const GEOCODE_GAP_MS = 1100;
+/** Prefer matches within about this many degrees of the home, without excluding farther ones. */
+const GEOCODE_BIAS_DEGREES = 0.5;
 const ROUTERS: Record<TravelMode, string> = {
   car: "https://routing.openstreetmap.de/routed-car",
   bike: "https://routing.openstreetmap.de/routed-bike",
@@ -32,15 +46,22 @@ const ROUTERS: Record<TravelMode, string> = {
 export type LngLat = [number, number];
 
 export interface NearbyPlace {
+  /** The category id, or "work" / "people-0", "people-1"… for the person's own addresses. */
+  id: string;
   category: NearbyCategory;
+  /** The person's own name for the place ("Mamma"), or empty. */
+  label: string;
   /** Empty when the place has no name in OpenStreetMap. */
   name: string;
   position: LngLat;
   /** Straight-line distance, used to find the nearest. */
   straightKm: number;
-  /** Along the route, when routing worked. */
-  routeKm: number | null;
-  routeMinutes: number | null;
+  /** Along the route, or estimated from the straight line when routing didn't answer. */
+  routeKm: number;
+  routeMinutes: number;
+  /** True when km and minutes are estimates (no route from the routing server). */
+  estimated: boolean;
+  /** The route's line, or null when estimated. */
   route: LngLat[] | null;
 }
 
@@ -178,27 +199,58 @@ interface OsrmResponse {
   routes?: { distance: number; duration: number; geometry: { coordinates: LngLat[] } }[];
 }
 
-async function routeTo(
-  mode: TravelMode,
-  from: LngLat,
-  to: LngLat,
-  signal: AbortSignal,
-): Promise<{ km: number; minutes: number; coordinates: LngLat[] } | null> {
-  const url = `${ROUTERS[mode]}/route/v1/driving/${from[0]},${from[1]};${to[0]},${to[1]}?overview=full&geometries=geojson`;
+type Route = { km: number; minutes: number; coordinates: LngLat[] };
+
+/** Routes already worked out this visit (by mode and both ends). */
+const routeCache = new Map<string, Route>();
+let routesRunning = 0;
+const routeQueue: (() => void)[] = [];
+
+async function withRouteSlot<T>(task: () => Promise<T>): Promise<T> {
+  if (routesRunning >= MAX_PARALLEL_ROUTES) await new Promise<void>((resolve) => routeQueue.push(resolve));
+  routesRunning += 1;
   try {
-    const response = await fetch(url, { signal });
-    if (!response.ok) return null;
-    const best = ((await response.json()) as OsrmResponse).routes?.[0];
-    if (!best) return null;
-    return { km: best.distance / 1000, minutes: best.duration / 60, coordinates: best.geometry.coordinates };
-  } catch (error) {
-    if (signal.aborted) throw error;
-    return null;
+    return await task();
+  } finally {
+    routesRunning -= 1;
+    routeQueue.shift()?.();
   }
 }
 
+async function routeTo(mode: TravelMode, from: LngLat, to: LngLat, signal: AbortSignal): Promise<Route | null> {
+  const key = `${mode}|${from.join(",")}|${to.join(",")}`;
+  const cached = routeCache.get(key);
+  if (cached) return cached;
+
+  return withRouteSlot(async () => {
+    if (signal.aborted) throw new DOMException("Aborted", "AbortError");
+    const controller = new AbortController();
+    const stop = () => controller.abort();
+    signal.addEventListener("abort", stop);
+    const timer = setTimeout(stop, ROUTE_TIMEOUT_MS);
+    const url = `${ROUTERS[mode]}/route/v1/driving/${from[0]},${from[1]};${to[0]},${to[1]}?overview=full&geometries=geojson`;
+    try {
+      const response = await fetch(url, { signal: controller.signal });
+      if (!response.ok) return null;
+      const best = ((await response.json()) as OsrmResponse).routes?.[0];
+      if (!best) return null;
+      const route = { km: best.distance / 1000, minutes: best.duration / 60, coordinates: best.geometry.coordinates };
+      routeCache.set(key, route);
+      return route;
+    } catch (error) {
+      if (signal.aborted) throw error;
+      return null;
+    } finally {
+      clearTimeout(timer);
+      signal.removeEventListener("abort", stop);
+    }
+  });
+}
+
 async function toPlace(
+  id: string,
   category: NearbyCategory,
+  label: string,
   name: string,
   position: LngLat,
   home: LngLat,
@@ -206,19 +258,24 @@ async function toPlace(
   signal: AbortSignal,
 ): Promise<NearbyPlace> {
   const route = await routeTo(mode, home, position, signal);
+  const straightKm = distanceKm(home, position);
+  const estimatedKm = straightKm * DETOUR_FACTOR;
   return {
+    id,
     category,
+    label,
     name,
     position,
-    straightKm: distanceKm(home, position),
-    routeKm: route?.km ?? null,
-    routeMinutes: route?.minutes ?? null,
+    straightKm,
+    routeKm: route?.km ?? estimatedKm,
+    routeMinutes: route?.minutes ?? (estimatedKm / ESTIMATE_SPEED_KMH[mode]) * 60,
+    estimated: !route,
     route: route?.coordinates ?? null,
   };
 }
 
 export function sortByDistance(places: NearbyPlace[]): NearbyPlace[] {
-  return [...places].sort((a, b) => (a.routeKm ?? a.straightKm) - (b.routeKm ?? b.straightKm));
+  return [...places].sort((a, b) => a.routeKm - b.routeKm);
 }
 
 /** Nearest place per category from the map tiles, with routes. Fast. */
@@ -230,7 +287,7 @@ export async function findNearby(
 ): Promise<NearbyResult> {
   const { nearest, radiusKm } = await findNearestPlaces(home, categories, signal);
   const places = await Promise.all(
-    [...nearest.entries()].map(([category, place]) => toPlace(category, place.name, place.position, home, mode, signal)),
+    [...nearest.entries()].map(([category, place]) => toPlace(category.id, category, "", place.name, place.position, home, mode, signal)),
   );
   return {
     places: sortByDistance(places),
@@ -301,6 +358,52 @@ export async function findOnline(
     }
   }
   return Promise.all(
-    [...nearest.entries()].map(([category, place]) => toPlace(category, place.name, place.position, home, mode, signal)),
+    [...nearest.entries()].map(([category, place]) => toPlace(category.id, category, "", place.name, place.position, home, mode, signal)),
   );
+}
+
+let lastGeocodeAt = 0;
+/** Addresses already looked up this visit, so switching travel mode doesn't search again. */
+const geocodeCache = new Map<string, { name: string; position: LngLat } | null>();
+
+interface NominatimResult {
+  lat: string;
+  lon: string;
+  name?: string;
+  display_name?: string;
+}
+
+/** Looks up one address typed by the person, preferring matches near the home. */
+async function geocode(query: string, near: LngLat, signal: AbortSignal): Promise<{ name: string; position: LngLat } | null> {
+  const cacheKey = `${query}|${near.join(",")}`;
+  if (geocodeCache.has(cacheKey)) return geocodeCache.get(cacheKey) ?? null;
+  const wait = lastGeocodeAt + GEOCODE_GAP_MS - Date.now();
+  if (wait > 0) await new Promise((resolve) => setTimeout(resolve, wait));
+  if (signal.aborted) throw new DOMException("Aborted", "AbortError");
+  lastGeocodeAt = Date.now();
+
+  const [lon, lat] = near;
+  const d = GEOCODE_BIAS_DEGREES;
+  const viewbox = [lon - d * 1.8, lat + d, lon + d * 1.8, lat - d].join(",");
+  const url = `${GEOCODER}?format=jsonv2&limit=1&q=${encodeURIComponent(query)}&viewbox=${viewbox}`;
+  const response = await fetch(url, { signal, headers: { Accept: "application/json" } });
+  if (!response.ok) return null;
+  const best = ((await response.json()) as NominatimResult[])[0];
+  const result = best
+    ? { name: best.name || best.display_name?.split(",")[0] || query, position: [Number(best.lon), Number(best.lat)] as LngLat }
+    : null;
+  geocodeCache.set(cacheKey, result);
+  return result;
+}
+
+/** Finds one of the person's own addresses and the route there; null when the address isn't found. */
+export async function findPersonalPlace(
+  place: PersonalPlace,
+  home: LngLat,
+  mode: TravelMode,
+  signal: AbortSignal,
+): Promise<NearbyPlace | null> {
+  const found = await geocode(place.query, home, signal);
+  if (!found) return null;
+  return toPlace(place.id, place.category, place.label, place.query, found.position, home, mode, signal);
 }

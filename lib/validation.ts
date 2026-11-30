@@ -56,6 +56,9 @@ export const recommendationRequestSchema = z.object({
   // report treats a missing value as fully confirmed — see
   // hooks/use-priorities-store.ts for the same default.
   confidence: priorityConfidenceSchema.optional(),
+  // "broker" = Realt AI Work. Only narrows the listings to the agency in the
+  // session cookie; the server never trusts an agency id from the body.
+  audience: z.enum(["seeker", "broker"]).optional(),
 });
 
 export type RecommendationRequest = z.infer<typeof recommendationRequestSchema>;

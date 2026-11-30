@@ -4,6 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import {
   ArrowRight,
+  Building2,
+  LogOut,
   MessageSquare,
   MoreHorizontal,
   PanelLeftClose,
@@ -21,6 +23,7 @@ import { useAccount } from "@/components/account-provider";
 import { Logo } from "@/components/logo";
 import { LogoMark } from "@/components/logo-mark";
 import { AssistantAuthGate } from "@/features/assistant/auth-gate";
+import { ComposerMenu, type ChatAudience } from "@/features/assistant/composer-menu";
 import { SidebarAccountMenu } from "@/features/assistant/sidebar-account-menu";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -28,6 +31,7 @@ import { savePriorities, saveReportContext } from "@/hooks/use-priorities-store"
 import { detectPriorityConflicts } from "@/services/matching/conflict-detection";
 import { nextClarifyingField } from "@/services/onboarding/clarifying-flow";
 import type { PriorityConfidence, PriorityFieldKey, UserPriorities } from "@/types";
+import type { BrokerOfficeInfo } from "@/types/broker";
 import { PriorityReviewForm } from "@/features/onboarding/priority-review-form";
 
 type Category = UserPriorities["weights"][number]["category"];
@@ -128,7 +132,9 @@ const LIFE_STEPS = [
   "pets",
   "hobbies",
   "network",
+  "networkAddress",
   "work",
+  "workAddress",
   "transport",
   "parking",
   "vibe",
@@ -157,7 +163,9 @@ const EXTRA_LABEL: Record<ExtraStep, string> = {
   pets: "Pets",
   hobbies: "Hobbies and free time",
   network: "Where family and friends live",
+  networkAddress: "Addresses of family and friends",
   work: "Work or studies",
+  workAddress: "Work or school address",
   transport: "Getting around day to day",
   parking: "Own car space",
   vibe: "Neighbourhood feel",
@@ -202,9 +210,23 @@ const EXTRA_CHIPS: Partial<Record<ExtraStep, readonly string[]>> = {
   moneyPriority: ["moneyLowest", "moneyBest", "moneySafe", "moneyInvest"],
 };
 
-type StepContext = { tenure?: "rent" | "buy"; householdKind?: HouseholdKind; transport?: string };
+type StepContext = {
+  tenure?: "rent" | "buy";
+  householdKind?: HouseholdKind;
+  transport?: string;
+  /** Answers to "network" and "work"; their address follow-ups are only asked when these were answered. */
+  network?: string;
+  work?: string;
+};
+
+/** An answer that says there is nothing to add ("no", "none", "nej", "inga"). */
+function isNoAnswer(text: string | undefined): boolean {
+  return !text || /^\s*(no|none|nope|nej|inga|inget|ingen|nothing)\b/i.test(text);
+}
 
 function stepApplies(step: ExtraStep, ctx: StepContext): boolean {
+  if (step === "networkAddress") return !isNoAnswer(ctx.network);
+  if (step === "workAddress") return !isNoAnswer(ctx.work);
   if (step === "schools") return ctx.householdKind === "family";
   if (step === "parking") return /\b(car|cars|drive|driving|bil|bilen)\b/i.test(ctx.transport ?? "");
   if (step === "condition") return ctx.tenure === "buy";
@@ -267,7 +289,7 @@ function parseHousehold(text: string): { kind: HouseholdKind; people: number | n
   const word = new RegExp(`\\b(${Object.keys(NUMBER_WORDS).join("|")})\\b`).exec(lower);
   const count = digit ? Number(digit[1]) : word ? NUMBER_WORDS[word[1]] : null;
 
-  if (/\b(alone|just me|only me|myself|själv|ensam|bara jag|endast jag)\b/.test(lower)) {
+  if (/\b(alone|just me|only me|myself|själv|ensam|bara jag|endast jag|bara kunden|just the client|only the client)\b/.test(lower)) {
     return { kind: "alone", people: 1 };
   }
   if (/\b(kid|kids|child|children|son|daughter|baby|toddler|family|barn|dotter|familj|bebis)\b/.test(lower)) {
@@ -292,7 +314,7 @@ function parseHousehold(text: string): { kind: HouseholdKind; people: number | n
     return { kind: "friends", people: count ?? 2 };
   }
   if (count !== null) {
-    const withMe = /\b(and i|and me|me and|jag och|and myself)\b/.test(lower);
+    const withMe = /\b(and i|and me|me and|jag och|and myself|kunden och|the client and|client and)\b/.test(lower);
     return { kind: "other", people: withMe ? count + 1 : count };
   }
   if (/\b(dog|cat|pet|dogs|cats|hund|katt|husdjur)\b/.test(lower)) return { kind: "alone", people: 1 };
@@ -317,7 +339,9 @@ function countPeople(text: string): number {
     total += /^\d+$/.test(value) ? Number(value) : (words[value] ?? 0);
   }
   if (total > 0) {
-    const plusMe = /\b(me and|and me|and i|jag och|och jag)\b/.test(lower) && !/\b(adults?|vuxna|vuxen)\b/.test(lower);
+    const plusMe =
+      /\b(me and|and me|and i|jag och|och jag|kunden och|och kunden|the client and|client and)\b/.test(lower) &&
+      !/\b(adults?|vuxna|vuxen)\b/.test(lower);
     return plusMe ? total + 1 : total;
   }
   const familyOf = /\b(?:family of|we are|we're|vi är)\s+(\d{1,2}|[a-zåäö]+)\b/.exec(lower);
@@ -416,13 +440,16 @@ type Chat = {
 
 const STORAGE_KEY = "realtai.assistant.chats.v1";
 export const CHATS_STORAGE_KEY = STORAGE_KEY;
+/** Estate agents' chats are kept apart from home seekers' chats. */
+const BROKER_STORAGE_KEY = "realtai.broker.chats.v1";
 const CATEGORIES: Category[] = ["budget", "commute", "space", "safety", "schools", "lifestyle"];
 
 function newId(): string {
   return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
 }
 
-function createChat(): Chat {
+/** A new chat. `seed` pre-answers questions, e.g. the agency's town and "buy" in Realt AI Work. */
+function createChat(seed?: Partial<Chat>): Chat {
   return {
     id: newId(),
     title: "",
@@ -436,6 +463,7 @@ function createChat(): Chat {
     pendingField: null,
     stage: "chatting",
     intake: "location",
+    ...seed,
   };
 }
 
@@ -468,11 +496,54 @@ function Chip({ children }: { children: React.ReactNode }) {
   );
 }
 
-export function AssistantChat() {
+/**
+ * The Realt AI chat. `audience` picks who it is for: home seekers (default,
+ * /assistant) or estate agents (/broker). Each keeps its own chat history.
+ */
+export function AssistantChat({
+  audience = "seeker",
+  office,
+  onSignOut,
+}: {
+  audience?: ChatAudience;
+  /** Realt AI Work: the signed-in agency. Its town is the search area and every search is for buying. */
+  office?: BrokerOfficeInfo;
+  onSignOut?: () => void;
+}) {
+  const isBroker = audience === "broker";
+  const storageKey = isBroker ? `${BROKER_STORAGE_KEY}:${office?.id ?? "none"}` : STORAGE_KEY;
   const router = useRouter();
   const { account } = useAccount();
-  const t = useTranslations("onboarding");
-  const ta = useTranslations("assistant");
+  const tOnboarding = useTranslations("onboarding");
+  const taBase = useTranslations("assistant");
+  // Realt AI Work: the agent types about their client, so questions talk about
+  // "the client" instead of "you". assistant.broker.* replaces a text when it exists.
+  const ta = ((key: string, params?: Record<string, unknown>) =>
+    isBroker && taBase.has(`broker.${key}` as never)
+      ? taBase(`broker.${key}` as never, params as never)
+      : taBase(key as never, params as never)) as unknown as typeof taBase;
+  const t = ((key: string, params?: Record<string, unknown>) =>
+    isBroker && taBase.has(`broker.ob.${key}` as never)
+      ? taBase(`broker.ob.${key}` as never, params as never)
+      : tOnboarding(key as never, params as never)) as unknown as typeof tOnboarding;
+
+  /** Agencies skip "where" and "rent or buy": the town is theirs and they only sell homes. */
+  function freshChat(): Chat {
+    if (!isBroker || !office) return createChat();
+    return createChat({
+      title: ta("titleBuy", { place: office.city }),
+      intake: "household",
+      location: office.city,
+      primaryPlace: office.city,
+      tenure: "buy",
+      scope: "nearby",
+      userTexts: [
+        `Where I want to live: ${office.city}`,
+        "I want to buy",
+        `Search in ${office.city} and nearby areas`,
+      ],
+    });
+  }
   const locale = useLocale();
   /** null = not known yet, false = no AI key on the server (use the built-in flow). */
   const aiOk = useRef<boolean | null>(null);
@@ -521,7 +592,7 @@ export function AssistantChat() {
   useEffect(() => {
     let saved: Chat[] = [];
     try {
-      const raw = window.localStorage.getItem(STORAGE_KEY);
+      const raw = window.localStorage.getItem(storageKey);
       if (raw) {
         const parsed: unknown = JSON.parse(raw);
         if (Array.isArray(parsed)) saved = parsed as Chat[];
@@ -529,22 +600,24 @@ export function AssistantChat() {
     } catch {
       saved = [];
     }
-    const fresh = createChat();
+    const fresh = freshChat();
     setChats([fresh, ...saved.filter((chat) => chat.messages.length > 0)]);
     setActiveId(fresh.id);
     setSidebarOpen(window.innerWidth >= 768);
     setLoaded(true);
-  }, []);
+    // freshChat only depends on the agency, which storageKey already covers.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [storageKey]);
 
   useEffect(() => {
     if (!loaded) return;
     try {
       const toSave = chats.filter((chat) => chat.messages.length > 0).slice(0, 50);
-      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(toSave));
+      window.localStorage.setItem(storageKey, JSON.stringify(toSave));
     } catch {
       // Storage can be unavailable (private window, full disk); the chat still works.
     }
-  }, [chats, loaded]);
+  }, [chats, loaded, storageKey]);
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
@@ -612,7 +685,7 @@ export function AssistantChat() {
 
   function startNewChat() {
     if (active && active.messages.length === 0) return;
-    const fresh = createChat();
+    const fresh = freshChat();
     setChats((prev) => [fresh, ...prev]);
     setActiveId(fresh.id);
     setDraft("");
@@ -1063,13 +1136,16 @@ export function AssistantChat() {
 
   /** Built-in (no AI) handling of the lifestyle questions: store the answer, acknowledge, ask the next one. */
   async function answerExtra(chat: Chat, step: ExtraStep, text: string) {
+    const skipped = text === ta(SKIP_KEY);
+    const answer = skipped ? undefined : text;
     const ctx = {
       tenure: chat.tenure,
       householdKind: chat.householdKind,
       transport: step === "transport" ? text : chat.profile?.transport,
+      network: step === "network" ? answer : chat.profile?.network,
+      work: step === "work" ? answer : chat.profile?.work,
     };
     const next = nextExtraStep(step, ctx);
-    const skipped = text === ta(SKIP_KEY);
     const negative = step === "pets" && /^\s*(no|none|nope|nej|inga|nothing|inget)\b/i.test(text);
     const line = skipped ? null : negative ? "Animals at home: none" : `${EXTRA_LABEL[step]}: ${text}`;
     const texts = line ? [...chat.userTexts, line] : chat.userTexts;
@@ -1114,6 +1190,7 @@ export function AssistantChat() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           locale: locale === "sv" ? "sv" : "en",
+          audience,
           step,
           known: chat.userTexts.slice(-30).map((entry) => entry.slice(0, 300)),
           transcript: chat.messages
@@ -1165,7 +1242,13 @@ export function AssistantChat() {
       if (st === "household") return !kind;
       if (st === "rooms") return Boolean(kind) && kind !== "alone" && separate == null;
       if (isExtraStep(st)) {
-        return stepApplies(st, { tenure, householdKind: kind, transport: step === "transport" ? text : chat.profile?.transport });
+        return stepApplies(st, {
+          tenure,
+          householdKind: kind,
+          transport: step === "transport" ? text : chat.profile?.transport,
+          network: step === "network" ? text : chat.profile?.network,
+          work: step === "work" ? text : chat.profile?.work,
+        });
       }
       return true;
     };
@@ -1335,6 +1418,7 @@ export function AssistantChat() {
       place: active.location ? placeFor(active).place : undefined,
       profile: active.profile,
       householdSize: active.householdSize ?? null,
+      audience,
     });
     router.push("/recommendations");
   }
@@ -1360,6 +1444,7 @@ export function AssistantChat() {
         </Button>
       )}
       <div className="flex items-end gap-2 rounded-3xl border border-border bg-card p-2 shadow-sm">
+        <ComposerMenu audience={audience} />
         <Textarea
           value={draft}
           onChange={(event) => setDraft(event.target.value)}
@@ -1420,7 +1505,8 @@ export function AssistantChat() {
       return false;
     }
   })();
-  const userLabel = demoMode ? ta("you") : (account?.displayName ?? account?.firstName ?? ta("you"));
+  // At an agency the visiting buyer types, not the account holder.
+  const userLabel = demoMode || isBroker ? ta("you") : (account?.displayName ?? account?.firstName ?? ta("you"));
 
   const saved = chats.filter((chat) => chat.messages.length > 0);
   const pinnedChats = saved.filter((chat) => chat.pinned);
@@ -1518,7 +1604,7 @@ export function AssistantChat() {
 
   return (
     <div className="fixed inset-0 z-50 flex bg-background text-foreground">
-      <AssistantAuthGate />
+      {!isBroker && <AssistantAuthGate />}
       {sidebarOpen && (
         <button
           type="button"
@@ -1606,7 +1692,30 @@ export function AssistantChat() {
         </nav>
 
         <div className="border-t border-border p-2">
-          <SidebarAccountMenu />
+          {isBroker && office ? (
+            <div className="flex items-center gap-3 rounded-xl px-2 py-2">
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-muted">
+                <Building2 className="h-4 w-4" aria-hidden="true" />
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block truncate text-sm font-medium">{office.name}</span>
+                <span className="block truncate text-xs text-muted-foreground">{office.city}</span>
+              </span>
+              {onSignOut && (
+                <button
+                  type="button"
+                  onClick={onSignOut}
+                  aria-label={ta("brokerSignOut")}
+                  title={ta("brokerSignOut")}
+                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                >
+                  <LogOut className="h-4 w-4" aria-hidden="true" />
+                </button>
+              )}
+            </div>
+          ) : (
+            <SidebarAccountMenu />
+          )}
         </div>
       </aside>
 
@@ -1629,10 +1738,16 @@ export function AssistantChat() {
             <div className="w-full max-w-2xl space-y-6">
               <div className="space-y-2 text-center">
                 <h2 className="text-3xl font-semibold tracking-tight">
-                  {timeGreeting(demoMode ? undefined : (account?.displayName ?? account?.firstName ?? undefined))}
+                  {isBroker && office
+                    ? ta("brokerGreeting", { office: office.name })
+                    : timeGreeting(demoMode ? undefined : (account?.displayName ?? account?.firstName ?? undefined))}
                 </h2>
-                <p className="text-muted-foreground">{ta(`startLine${pick(8)}` as Parameters<typeof ta>[0])}</p>
-                <p className="text-lg font-medium">{ta("firstQuestion")}</p>
+                <p className="text-muted-foreground">
+                  {isBroker && office
+                    ? ta("brokerStartLine", { city: office.city })
+                    : ta(`startLine${pick(8)}` as Parameters<typeof ta>[0])}
+                </p>
+                <p className="text-lg font-medium">{ta(isBroker ? "brokerFirstQuestion" : "firstQuestion")}</p>
               </div>
               {composer}
               {error && (

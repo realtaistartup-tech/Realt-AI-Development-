@@ -2,15 +2,16 @@
 
 import dynamic from "next/dynamic";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Map as MapIcon, MapPin, Maximize2, X } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { Map as MapIcon, MapPin, Maximize2, Satellite, X } from "lucide-react";
+import { useLocale, useTranslations } from "next-intl";
 import { useTheme } from "next-themes";
 
 import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 import type { Property } from "@/types";
 
 import { iconSvg } from "./map-poi";
-import type { LifestyleProfile, NearbyCategoryId } from "./nearby/categories";
+import { travelMode, type LifestyleProfile, type TravelMode } from "./nearby/categories";
 import { NearbyPanel } from "./nearby/nearby-panel";
 import { useNearby } from "./nearby/use-nearby";
 import type { MapRoute } from "./property-map";
@@ -35,28 +36,38 @@ const DESTINATION_ICON_SIZE = 18;
  */
 export function MapCard({ property, profile }: { property?: Property; profile?: LifestyleProfile }) {
   const t = useTranslations("report.v2");
+  const locale = useLocale();
   const { resolvedTheme } = useTheme();
   const dark = resolvedTheme !== "light";
   const [open, setOpen] = useState(false);
   const openerRef = useRef<HTMLButtonElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
-  const [selectedId, setSelectedId] = useState<NearbyCategoryId | null>(null);
-  const nearby = useNearby(open, property?.latitude ?? 0, property?.longitude ?? 0, profile);
-  const places = nearby.result?.places;
-  const selected = places?.find((item) => item.category.id === selectedId) ?? places?.[0] ?? null;
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [satellite, setSatellite] = useState(false);
+  const [chosenMode, setChosenMode] = useState<TravelMode | null>(null);
+  const mode = chosenMode ?? travelMode(profile);
+  const nearby = useNearby(open, property?.latitude ?? 0, property?.longitude ?? 0, profile, mode);
+  const found = nearby.items.flatMap((item) => (item.place ? [item.place] : []));
+  // Default to the closest of the person's own picks, else the closest essential.
+  const selected =
+    found.find((place) => place.id === selectedId) ??
+    found.find((place) => place.category.group === "mine") ??
+    found[0] ??
+    null;
   const unnamed = t("nearby.unnamed");
 
   const route = useMemo<MapRoute | null>(
     () =>
       selected
         ? {
-            coordinates: selected.route ?? [],
+            coordinates: selected.route ?? [[property?.longitude ?? 0, property?.latitude ?? 0], selected.position],
+            estimated: selected.estimated,
             destination: selected.position,
             iconSvg: iconSvg(selected.category.icon, DESTINATION_ICON_SIZE, "currentColor", 2),
-            label: selected.name || unnamed,
+            label: selected.label || selected.name || unnamed,
           }
         : null,
-    [selected, unnamed],
+    [selected, unnamed, property?.longitude, property?.latitude],
   );
 
   useEffect(() => {
@@ -102,6 +113,7 @@ export function MapCard({ property, profile }: { property?: Property; profile?: 
           zoom={PREVIEW_ZOOM}
           interactive={false}
           dark={dark}
+          language={locale}
           labels={false}
         />
         <button
@@ -145,17 +157,44 @@ export function MapCard({ property, profile }: { property?: Property; profile?: 
               label={t("mapLabel", { place })}
               zoom={FULLSCREEN_ZOOM}
               dark={dark}
+              language={locale}
+              satellite={satellite}
               route={route}
             />
+            <div
+              role="radiogroup"
+              aria-label={t("mapView")}
+              className="absolute right-3 top-3 z-10 flex gap-1 rounded-xl border border-border bg-background/95 p-1 shadow-lg backdrop-blur sm:right-6 sm:top-6"
+            >
+              {[
+                { id: false, label: t("mapViewMap"), icon: MapIcon },
+                { id: true, label: t("mapViewSatellite"), icon: Satellite },
+              ].map(({ id, label: viewLabel, icon: ViewIcon }) => (
+                <button
+                  key={viewLabel}
+                  type="button"
+                  role="radio"
+                  aria-checked={satellite === id}
+                  onClick={() => setSatellite(id)}
+                  className={cn(
+                    "flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                    satellite === id && "bg-foreground text-background hover:text-background",
+                  )}
+                >
+                  <ViewIcon className="h-3.5 w-3.5" aria-hidden="true" />
+                  {viewLabel}
+                </button>
+              ))}
+            </div>
             <NearbyPanel
-              result={nearby.result}
+              items={nearby.items}
+              radiusKm={nearby.radiusKm}
               loading={nearby.loading}
               failed={nearby.failed}
-              pending={nearby.pending}
-              unavailable={nearby.unavailable}
-              mode={nearby.mode}
-              selected={selected}
-              onSelect={(item) => setSelectedId(item.category.id)}
+              mode={mode}
+              onModeChange={setChosenMode}
+              selectedId={selected?.id ?? null}
+              onSelect={(place) => setSelectedId(place.id)}
             />
           </div>
         </div>

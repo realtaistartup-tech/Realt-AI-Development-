@@ -1,9 +1,10 @@
-﻿import type { Metadata } from "next";
+import type { Metadata } from "next";
 import { hasLocale } from "next-intl";
 import { getTranslations } from "next-intl/server";
 
 import { routing } from "@/i18n/routing";
 import { AssistantChat } from "@/features/assistant/assistant-chat";
+import { ChatIntro } from "@/features/assistant/work-intro";
 
 export async function generateMetadata({
   params,
@@ -19,6 +20,12 @@ export async function generateMetadata({
   };
 }
 
+/** Realt AI for home seekers: opens with the REALT AI intro, then the chat. */
 export default function AssistantPage() {
-  return <AssistantChat />;
+  return (
+    <>
+      <ChatIntro audience="seeker" />
+      <AssistantChat />
+    </>
+  );
 }

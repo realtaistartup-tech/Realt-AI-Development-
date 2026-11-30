@@ -30,6 +30,8 @@ export interface Property {
   agentKind?: "broker" | "landlord" | "rentalSite";
   /** The agency's or rental site's logo, only when a data agreement allows showing it. */
   agentLogoUrl?: string;
+  /** The Realt AI Work agency that lists this home; its chat only searches its own listings. */
+  officeId?: string;
   /** Link to the original listing, when a real listing is connected. */
   listingUrl?: string;
 } 

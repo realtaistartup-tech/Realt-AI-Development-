@@ -65,6 +65,8 @@ export interface ReportContext {
   /** Lifestyle answers keyed by question (see features/assistant), in the person's own words. */
   profile?: Record<string, string>;
   householdSize?: number | null;
+  /** "broker" = Realt AI Work: the report only shows the signed-in agency's listings. */
+  audience?: "seeker" | "broker";
 }
 
 export function saveReportContext(context: ReportContext): void {

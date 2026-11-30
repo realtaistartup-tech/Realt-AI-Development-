@@ -188,6 +188,27 @@
 .welcome-logo { animation: welcome-in 700ms ease-out 100ms both; }
 .welcome-text { animation: welcome-text-in 900ms cubic-bezier(0.22, 1, 0.36, 1) 350ms both; }
 
+/* Realt AI Work intro (estate agent side): the logo sharpens in, WORK builds
+   letter by letter, then the tagline slides in next to it. */
+@keyframes work-logo-in {
+  0% { opacity: 0; transform: scale(1.12); filter: blur(16px); }
+  60% { opacity: 1; filter: blur(0); }
+  100% { opacity: 1; transform: none; filter: blur(0); }
+}
+@keyframes work-letter-in {
+  from { opacity: 0; transform: translateY(40%); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes work-tagline-in {
+  from { opacity: 0; transform: translateX(-12px); filter: blur(4px); }
+  to { opacity: 1; transform: none; filter: blur(0); }
+}
+.work-logo-in { animation: work-logo-in 1100ms cubic-bezier(0.22, 1, 0.36, 1) 150ms both; }
+.work-letter { transform-box: fill-box; animation: work-letter-in 600ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+.work-tagline-in { animation: work-tagline-in 800ms cubic-bezier(0.22, 1, 0.36, 1) 1700ms both; }
+/* A soft glow around the white logo in dark mode, like a lit sign. */
+.dark .work-glow { filter: drop-shadow(0 0 18px rgb(255 255 255 / 0.35)); }
+
 /* Chat messages fade and rise slightly into place. */
 @keyframes chat-message-in {
   from { opacity: 0; transform: translateY(8px); }

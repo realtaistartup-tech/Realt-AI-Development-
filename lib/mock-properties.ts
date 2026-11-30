@@ -31,6 +31,9 @@ export const MOCK_PROPERTIES: Property[] = [
     neighborhoodSafetyScore: 82,
     schoolRating: 7,
     imageUrl: "/properties/p-1.svg",
+    officeId: "test-office",
+    agentName: "Realt Testmäkleri",
+    agentKind: "broker",
     description:
       "A bright, low-maintenance apartment two blocks from the metro, close to parks and cafes in one of Stockholm's most walkable neighborhoods.",
   },
@@ -52,6 +55,9 @@ export const MOCK_PROPERTIES: Property[] = [
     neighborhoodSafetyScore: 90,
     schoolRating: 9,
     imageUrl: "/properties/p-2.svg",
+    officeId: "test-office",
+    agentName: "Realt Testmäkleri",
+    agentKind: "broker",
     description:
       "A spacious villa with a fenced garden in a quiet, family-friendly part of Bromma, close to highly rated schools.",
   },
@@ -73,6 +79,9 @@ export const MOCK_PROPERTIES: Property[] = [
     neighborhoodSafetyScore: 75,
     schoolRating: 6,
     imageUrl: "/properties/p-3.svg",
+    officeId: "test-office",
+    agentName: "Realt Testmäkleri",
+    agentKind: "broker",
     description:
       "A compact, well-located studio in central Vasastan, steps from restaurants, offices, and transit.",
   },
@@ -94,6 +103,9 @@ export const MOCK_PROPERTIES: Property[] = [
     neighborhoodSafetyScore: 85,
     schoolRating: 8,
     imageUrl: "/properties/p-4.svg",
+    officeId: "test-office",
+    agentName: "Realt Testmäkleri",
+    agentKind: "broker",
     description:
       "A tastefully renovated 1960s apartment with original character, a private balcony, and easy access to Nacka's nature reserves.",
   },

@@ -21,7 +21,7 @@ import { placeName } from "./map-borders";
 /**
  * Places shown on the map when zoomed in, like Google or Apple Maps:
  * grocery stores, shops, gyms, cafes and so on. Each category gets a Lucide
- * icon (the same icon set as the rest of Realt AI), drawn in the map's grey.
+ * icon (the same icon set as the rest of Realt AI), white in a colored circle.
  *
  * The categories come from the OpenMapTiles "poi" layer: `class` is the broad
  * kind of place, `subclass` the exact OpenStreetMap tag.
@@ -54,20 +54,26 @@ const ALL_CLASSES = [
   ...PARK_CLASSES,
 ];
 
-/** Map image id → icon. */
-const POI_ICONS: Record<string, LucideIcon> = {
-  "poi-grocery": ShoppingCart,
-  "poi-shop": ShoppingBag,
-  "poi-gym": Dumbbell,
-  "poi-cafe": Coffee,
-  "poi-food": Utensils,
-  "poi-pharmacy": Pill,
-  "poi-health": Stethoscope,
-  "poi-school": GraduationCap,
-  "poi-bus": BusFront,
-  "poi-train": TrainFront,
-  "poi-park": Trees,
+/**
+ * Map image id → icon and circle color, like Apple Maps: orange for food,
+ * yellow for shopping, red for health, blue for transport, green for parks.
+ */
+const POI_ICONS: Record<string, { icon: LucideIcon; color: string }> = {
+  "poi-grocery": { icon: ShoppingCart, color: "#ff9f0a" },
+  "poi-shop": { icon: ShoppingBag, color: "#f5b800" },
+  "poi-gym": { icon: Dumbbell, color: "#32ade6" },
+  "poi-cafe": { icon: Coffee, color: "#ff9f0a" },
+  "poi-food": { icon: Utensils, color: "#ff9f0a" },
+  "poi-pharmacy": { icon: Pill, color: "#ff453a" },
+  "poi-health": { icon: Stethoscope, color: "#ff453a" },
+  "poi-school": { icon: GraduationCap, color: "#a2845e" },
+  "poi-bus": { icon: BusFront, color: "#0a84ff" },
+  "poi-train": { icon: TrainFront, color: "#0a84ff" },
+  "poi-park": { icon: Trees, color: "#30d158" },
 };
+/** The white icon inside the colored circle, in px of the 48 px image. */
+const ICON_INSET = 12;
+const ICON_INNER = 24;
 
 /** Icons are drawn at 2x for sharp edges on high-density screens. */
 const ICON_PIXELS = 48;
@@ -91,16 +97,20 @@ async function rasterize(svg: string): Promise<ImageData> {
   return context.getImageData(0, 0, ICON_PIXELS, ICON_PIXELS);
 }
 
-/**
- * Adds the place icons to the map as SDF images, so the style can color them
- * (grey on black in dark mode, grey on white in light mode).
- */
+/** A colored circle with a thin white ring and the white icon in the middle. */
+function circleIconSvg(icon: LucideIcon, color: string): string {
+  const inner = iconSvg(icon, ICON_INNER, "#ffffff", 2.25).replace("<svg ", `<svg x="${ICON_INSET}" y="${ICON_INSET}" `);
+  const r = ICON_PIXELS / 2;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${ICON_PIXELS}" height="${ICON_PIXELS}" viewBox="0 0 ${ICON_PIXELS} ${ICON_PIXELS}"><circle cx="${r}" cy="${r}" r="${r - 2}" fill="${color}" stroke="#ffffff" stroke-width="2"/>${inner}</svg>`;
+}
+
+/** Adds the colored place icons to the map. */
 export async function addPoiIcons(map: MapLibreMap): Promise<void> {
   await Promise.all(
-    Object.entries(POI_ICONS).map(async ([id, icon]) => {
+    Object.entries(POI_ICONS).map(async ([id, { icon, color }]) => {
       if (map.hasImage(id)) return;
-      const data = await rasterize(iconSvg(icon));
-      if (!map.hasImage(id)) map.addImage(id, data, { sdf: true, pixelRatio: ICON_PIXEL_RATIO });
+      const data = await rasterize(circleIconSvg(icon, color));
+      if (!map.hasImage(id)) map.addImage(id, data, { pixelRatio: ICON_PIXEL_RATIO });
     }),
   );
 }
@@ -120,7 +130,6 @@ function placeFilter(rank: "major" | "minor"): SymbolLayer["filter"] {
 }
 
 export interface PoiColors {
-  icon: string;
   label: string;
   halo: string;
 }
@@ -129,7 +138,7 @@ export interface PoiColors {
  * Two layers: well-known places from zoom 15, the rest from zoom 16 (lower
  * `rank` = more important), so the map doesn't get crowded.
  */
-export function poiLayers(source: string, font: string[], colors: PoiColors): SymbolLayer[] {
+export function poiLayers(source: string, font: string[], colors: PoiColors, language: string): SymbolLayer[] {
   const base: Omit<SymbolLayer, "id"> = {
     type: "symbol",
     source,
@@ -168,8 +177,8 @@ export function poiLayers(source: string, font: string[], colors: PoiColors): Sy
           "",
         ],
       ],
-      "icon-size": 0.75,
-      "text-field": placeName(),
+      "icon-size": 0.85,
+      "text-field": placeName(language),
       "text-font": font,
       "text-size": 11,
       "text-anchor": "top",
@@ -179,9 +188,6 @@ export function poiLayers(source: string, font: string[], colors: PoiColors): Sy
       "symbol-sort-key": ["get", "rank"],
     },
     paint: {
-      "icon-color": colors.icon,
-      "icon-halo-color": colors.halo,
-      "icon-halo-width": 1,
       "text-color": colors.label,
       "text-halo-color": colors.halo,
       "text-halo-width": 1.5,
