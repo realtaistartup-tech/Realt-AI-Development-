@@ -59,9 +59,17 @@ export function SiteFooter() {
           </div>
         </div>
 
-        <p className="mt-10 border-t border-border pt-6 text-muted-foreground">
-          {t("copyright", { year: new Date().getFullYear() })}
-        </p>
+        <div className="mt-10 flex flex-wrap items-center justify-between gap-4 border-t border-border pt-6 text-muted-foreground">
+          <p>{t("copyright", { year: new Date().getFullYear() })}</p>
+          <nav aria-label={t("legalNav")} className="flex flex-wrap gap-5">
+            <Link href="/privacy" className="underline-offset-4 hover:text-foreground hover:underline">
+              {t("privacyLink")}
+            </Link>
+            <Link href="/terms" className="underline-offset-4 hover:text-foreground hover:underline">
+              {t("termsLink")}
+            </Link>
+          </nav>
+        </div>
       </div>
     </footer>
   );

@@ -15,6 +15,19 @@ export function ProfilePage() {
 
   return (
     <SettingsShell title={t("title")} subtitle={t("subtitle")}>
+      {isLoading && (
+        // Placeholder in the shape of the profile while the account loads.
+        <div className="motion-ok animate-pulse" aria-hidden="true">
+          <div className="mb-8 flex items-center gap-4">
+            <span className="h-16 w-16 rounded-full bg-muted" />
+            <span className="space-y-2">
+              <span className="block h-4 w-40 rounded bg-muted" />
+              <span className="block h-3 w-56 rounded bg-muted" />
+            </span>
+          </div>
+          <span className="block h-40 rounded-2xl bg-muted" />
+        </div>
+      )}
       {!isLoading && !account && <p className="text-sm text-muted-foreground">{t("signedOut")}</p>}
 
       {account && (

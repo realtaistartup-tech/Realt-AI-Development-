@@ -18,12 +18,15 @@ import type { UserPriorities } from "@/types";
 
 interface SaveSearchButtonProps {
   priorities: UserPriorities;
+  /** Icon only on phones, so the report's top row fits on one line. */
+  compact?: boolean;
 }
 
 type SaveState = "idle" | "saving" | "saved" | "error";
 
-export function SaveSearchButton({ priorities }: SaveSearchButtonProps) {
+export function SaveSearchButton({ priorities, compact = false }: SaveSearchButtonProps) {
   const t = useTranslations();
+  const label = (text: string) => <span className={compact ? "hidden sm:inline" : undefined}>{text}</span>;
   const { account } = useAccount();
   const [saveState, setSaveState] = useState<SaveState>("idle");
   const [dialogOpen, setDialogOpen] = useState(false);
@@ -46,9 +49,9 @@ export function SaveSearchButton({ priorities }: SaveSearchButtonProps) {
   if (!account) {
     return (
       <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
-        <Button variant="outline" size="sm" onClick={() => setDialogOpen(true)}>
+        <Button variant="outline" size="sm" onClick={() => setDialogOpen(true)} aria-label={t("saveSearch.signInPrompt")}>
           <Bookmark className="h-4 w-4" aria-hidden="true" />
-          {t("saveSearch.signInPrompt")}
+          {label(t("saveSearch.signInPrompt"))}
         </Button>
         <DialogContent>
           <DialogHeader>
@@ -65,22 +68,22 @@ export function SaveSearchButton({ priorities }: SaveSearchButtonProps) {
 
   if (saveState === "saved") {
     return (
-      <Button variant="outline" size="sm" disabled>
+      <Button variant="outline" size="sm" disabled aria-label={t("saveSearch.saved")}>
         <BookmarkCheck className="h-4 w-4 text-success" aria-hidden="true" />
-        {t("saveSearch.saved")}
+        {label(t("saveSearch.saved"))}
       </Button>
     );
   }
 
   return (
     <div className="flex items-center gap-2">
-      <Button variant="outline" size="sm" onClick={handleSave} disabled={saveState === "saving"}>
+      <Button variant="outline" size="sm" onClick={handleSave} disabled={saveState === "saving"} aria-label={t("saveSearch.save")}>
         {saveState === "saving" ? (
           <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
         ) : (
           <Bookmark className="h-4 w-4" aria-hidden="true" />
         )}
-        {t("saveSearch.save")}
+        {label(t("saveSearch.save"))}
       </Button>
       {saveState === "error" && (
         <p role="alert" className="text-sm text-destructive">

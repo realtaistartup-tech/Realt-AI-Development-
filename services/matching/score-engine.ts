@@ -55,10 +55,28 @@ function scoreBudget(
   };
 }
 
+/** Options for scoring that are not part of the person's priorities. */
+export interface ScoreOptions {
+  /** False when no workplace was given: commute then has no destination and must not count. */
+  commuteKnown?: boolean;
+}
+
 function scoreCommute(
   property: Property,
   priorities: UserPriorities,
+  options: ScoreOptions = {},
 ): MatchFactor {
+  if (options.commuteKnown === false) {
+    return {
+      category: "commute",
+      label: "Commute fit",
+      score: 70,
+      weight: 0,
+      explanation: "No workplace or school was given, so commute is not scored.",
+      isRisk: false,
+    };
+  }
+
   const commuteMinutes =
     property.commuteMinutesByMode[priorities.commuteMode];
 
@@ -240,6 +258,7 @@ function findViolatedDealBreaker(
 export function scoreProperty(
   property: Property,
   priorities: UserPriorities,
+  options: ScoreOptions = {},
 ): MatchResult {
   // Only exclude on housing type when BOTH sides are known. Older data
   // (or a user who hasn't chosen buy/rent) must not exclude everything.
@@ -258,7 +277,7 @@ export function scoreProperty(
 
   const factors: MatchFactor[] = [
     scoreBudget(property, priorities),
-    scoreCommute(property, priorities),
+    scoreCommute(property, priorities, options),
     scoreSpace(property, priorities),
     scoreSafety(property, priorities),
     scoreSchools(property, priorities),
@@ -383,9 +402,10 @@ function buildSummary(
 export function rankProperties(
   properties: Property[],
   priorities: UserPriorities,
+  options: ScoreOptions = {},
 ): MatchResult[] {
   return properties
-    .map((property) => scoreProperty(property, priorities))
+    .map((property) => scoreProperty(property, priorities, options))
     .sort((a, b) => {
       if (a.excluded !== b.excluded) {
         return a.excluded ? 1 : -1;

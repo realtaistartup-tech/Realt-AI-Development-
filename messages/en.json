@@ -15,12 +15,13 @@
   "footer": {
     "tagline": "Realt AI helps you understand your priorities before you look at properties.",
     "copyright": "© {year} Realt AI. All rights reserved.",
-    "privacyLink": "Privacy Policy",
-    "termsLink": "Terms of Service",
+    "privacyLink": "Privacy policy",
+    "termsLink": "Terms of service",
     "contactHeading": "Contact",
     "followHeading": "Follow us",
     "instagram": "Instagram",
-    "tiktok": "TikTok"
+    "tiktok": "TikTok",
+    "legalNav": "Legal links"
   },
   "theme": {
     "light": "light",
@@ -52,8 +53,8 @@
     "about": {
       "heading": "About us",
       "p1": "Realt AI is an AI-driven housing intelligence company built to transform how people discover, evaluate and choose their next home.",
-      "p2": "Originally created to help students and young adults find housing that fits their finances, education and lifestyle, we recognized that these challenges extend across the entire housing market.",
-      "p3": "Our platform uses AI to understand individual needs, analyze housing opportunities and connect people with relevant housing providers, including real estate agencies, property companies and housing platforms.",
+      "p2": "Realt AI was first created to help students and young adults find housing that fits their finances, education and lifestyle. We then realised that the same challenges exist across the entire housing market.",
+      "p3": "Our platform uses AI to understand individual needs, analyse housing opportunities and connect people with relevant housing providers, including estate agencies, property companies and housing platforms.",
       "p4": "We are a Free B2B2C Agentic SaaS (Software as a Service). Our service is and will remain 100% free for users. We generate revenue through business partnerships and companies seeking relevant visibility, never by charging people to find a home.",
       "p5": "Our vision is global: making smarter housing decisions accessible to everyone, everywhere.",
       "tagline": "Realt AI — A smarter way to find where you belong."
@@ -110,7 +111,7 @@
       },
       "visual": {
         "message": "Two of us, a 3-room home in Stockholm, under 4 million kr, max 30 minutes to work, quiet area.",
-        "chipBudget": "Budget ≤ 4,000,000 kr",
+        "chipBudget": "Budget ≤ 4 000 000 kr",
         "chipCommute": "Commute ≤ 30 min",
         "chipSpace": "3 rooms",
         "chipLifestyle": "Quiet area",
@@ -125,7 +126,7 @@
         "reasonBudget": "Fits your budget",
         "reasonCommute": "24 min to work",
         "reasonTradeoff": "No parking included",
-        "agencies": "Real estate agencies",
+        "agencies": "Estate agencies",
         "companies": "Property companies",
         "platforms": "Housing platforms",
         "free": "for people looking for a home",
@@ -143,25 +144,25 @@
       "heading": "Contact us",
       "description": "Questions, ideas, or want to try Realt AI early? Write to us.",
       "subject": "Hello Realt AI",
-      "business": "A broker, landlord or company that wants to know more? Write to us and we will tell you what a collaboration could look like."
+      "business": "An estate agent, landlord or company that wants to know more? Write to us and we will tell you what a collaboration could look like."
     },
     "features": {
       "heading": "Our key features",
       "analysis": {
-        "title": "Personalized AI Analysis",
+        "title": "Personalised AI analysis",
         "subtitle": "Housing decisions, built around you.",
         "p1": "Realt AI analyses your individual needs, budget, lifestyle and personal priorities to help you discover housing options that genuinely fit your life. Through an intelligent, conversational analysis, Realt AI learns what matters most to you — from location and affordability to space, comfort and everyday convenience.",
         "p2": "Beyond simply understanding your preferences, Realt AI helps identify potential compromises, competing priorities and factors you may not have considered. By turning complex housing requirements into clear insights, we help you understand your options, make informed decisions and feel more confident throughout your housing journey."
       },
       "area": {
-        "title": "Area Exploration",
+        "title": "Area exploration",
         "subtitle": "Discover the life around your next home.",
         "p1": "Finding the right home is about more than the property itself. The surrounding area plays an equally important role in shaping your everyday life. With Area Exploration, Realt AI helps you discover what living in a particular location could actually look like.",
         "p2": "Explore nearby restaurants, gyms, grocery stores, parks, public transport and other essential services directly through an interactive map. Understand distances, discover useful places and get a broader perspective of the neighbourhood before making a decision.",
         "p3": "By bringing the surrounding environment into your housing search, Realt AI helps you evaluate not only where you could live, but also how well that location fits your lifestyle, routines and daily needs."
       },
       "matching": {
-        "title": "Smarter Housing Matching",
+        "title": "Smarter housing matching",
         "subtitle": "Less searching. More meaningful matches.",
         "p1": "Realt AI goes beyond traditional housing filters by evaluating properties according to your individual needs, preferences and priorities. Instead of simply showing you listings that match a set of search criteria, our AI analyses how well each housing option aligns with the way you want to live.",
         "p2": "Each recommendation is designed to help you understand why a particular property may be a good fit, highlighting relevant advantages, potential disadvantages and important factors to consider. You can compare different options based on what matters most to you, rather than getting lost in endless listings.",
@@ -177,7 +178,7 @@
         "chipSpace": "Space",
         "chipSafety": "Safety",
         "userMessage": "A quiet area, close to the city and a gym.",
-        "reply": "Got it. Based on your preferences, we'll focus on modern apartments in peaceful areas near the city center.",
+        "reply": "Got it. Based on your preferences, we'll focus on modern apartments in peaceful areas near the city centre.",
         "work": "Work",
         "gym": "Gym",
         "friends": "Friends",
@@ -221,8 +222,8 @@
         "description": "Relevant homes come from agencies, property companies and housing platforms."
       },
       "s8": {
-        "title": "Open your top three matches",
-        "description": "Step into the window with your options and continue to the listings page, where you find landlords, brokers and other housing providers."
+        "title": "Open your best matches",
+        "description": "See your best options in the decision report and continue to the listing, where you find estate agents, landlords and other housing providers."
       }
     }
   },
@@ -234,7 +235,7 @@
       "heading": "Tell us what you're looking for",
       "description": "Describe your ideal home in your own words. Include what matters most — budget, commute, space, safety, schools, or lifestyle.",
       "label": "Your priorities",
-      "placeholder": "We're a family of four looking for a 3-4 bedroom home under $600,000, ideally a 30 minute drive or less to downtown, in a quiet, family-friendly neighborhood with good schools. A backyard would be great, and we'd rule out anything without off-street parking.",
+      "placeholder": "We're a family of four looking for a 3–4 bedroom home under 6 000 000 kr, ideally at most 30 minutes by car to the centre, in a quiet, family-friendly neighbourhood with good schools. A garden would be great, and we'd rule out anything without parking.",
       "hint": "Realt AI only uses what you write here — it won't invent details you didn't mention.",
       "submit": "Continue",
       "submitting": "Understanding your priorities…"
@@ -281,7 +282,7 @@
       "commute": "Commute",
       "commuteValue": "{mode}, up to {minutes} min",
       "space": "Space",
-      "spaceValue": "{bedrooms} bed / {bathrooms} bath, minimum",
+      "spaceValue": "At least {bedrooms} bed, {bathrooms} bath",
       "topPriorities": "What matters most",
       "topPrioritiesBalanced": "Weighted evenly across all factors",
       "mustHaves": "Must-haves",
@@ -334,7 +335,7 @@
       },
       "lifestyle": {
         "label": "Lifestyle",
-        "description": "How you want the neighborhood to feel.",
+        "description": "How you want the neighbourhood to feel.",
         "placeholder": "e.g. walkable"
       },
       "importance": {
@@ -399,7 +400,8 @@
         "landlordCta": "To the landlord's listing",
         "rentalSiteCta": "To the listing on the rental site",
         "comingSoon": "The link appears when real listings are connected.",
-        "toNamed": "To {name}'s listing"
+        "toNamed": "To {name}'s listing",
+        "yourListing": "Your listing"
       },
       "map": "Map",
       "mapLabel": "Map: {place}",
@@ -461,19 +463,20 @@
       "f": {
         "budgetOk": "Price {price}, within your budget",
         "budgetOver": "Price {price} – over your max of {max}",
-        "budgetUnder": "Price {price} is below your budget – check that it isn't a quality trade-off",
+        "budgetUnder": "Price {price}, below your budget",
         "commuteOk": "{minutes} min {mode}, within your {max} min limit",
         "commuteOver": "{minutes} min {mode} – over your {max} min limit",
         "commuteUnknown": "Commute time not known yet",
-        "spaceOk": "{bedrooms} bedrooms and {bathrooms} bathrooms – room for everyone",
-        "spaceBedrooms": "Smaller than you need: {bedrooms} bedrooms instead of {min}",
+        "spaceOk": "{bedrooms, plural, one {# bedroom} other {# bedrooms}} and {bathrooms, plural, one {# bathroom} other {# bathrooms}} – room for everyone",
+        "spaceBedrooms": "Smaller than you need: {bedrooms, plural, one {# bedroom} other {# bedrooms}} instead of {min}",
         "spaceBathrooms": "Fewer bathrooms than you need: {bathrooms} instead of {min}",
         "safetyOk": "Safe area: {score}/100",
         "safetyLow": "Lower safety score: {score}/100",
         "schoolsOk": "Good schools nearby: {rating}/10",
         "schoolsLow": "Schools nearby rated {rating}/10",
         "lifestyleOk": "Matches your lifestyle wishes",
-        "lifestyleLow": "Doesn't match your lifestyle wishes"
+        "lifestyleLow": "Doesn't match your lifestyle wishes",
+        "missingMustHave": "Doesn't have {item}, which you listed as a must-have"
       },
       "contextBuy": "Buying in {place}",
       "contextRent": "Renting in {place}",
@@ -500,7 +503,8 @@
       "score": {
         "strong": "A strong match for what you told us.",
         "partial": "A reasonable match, with real trade-offs to review.",
-        "weak": "Nothing is a strong fit yet. Consider widening the search."
+        "weak": "Nothing is a strong fit yet. Consider widening the search.",
+        "none": "No home to score yet."
       },
       "confidence": "How sure the report is",
       "confidenceText": {
@@ -523,7 +527,7 @@
       "compareHeading": "Side by side",
       "youAskedFor": "What you asked for",
       "rowBudget": "Price, max {max}",
-      "rowBedrooms": "At least {min} bedrooms",
+      "rowBedrooms": "At least {min, plural, one {# bedroom} other {# bedrooms}}",
       "rowCommute": "Commute, max {max} min",
       "rowSafety": "Neighbourhood safety",
       "rowSchools": "Schools nearby",
@@ -540,7 +544,7 @@
       "youHeading": "The report is built on this",
       "changeAnswers": "Change answers in the chat",
       "commuteValue": "Up to {minutes} min, {mode}",
-      "spaceValue": "At least {bedrooms} bedrooms, {bathrooms} bathrooms",
+      "spaceValue": "At least {bedrooms, plural, one {# bedroom} other {# bedrooms}}, {bathrooms, plural, one {# bathroom} other {# bathrooms}}",
       "weightsEyebrow": "What weighs the most",
       "tradeoffsEyebrow": "Trade-offs",
       "tradeoffsHeading": "Where your wishes pull in different directions",
@@ -561,7 +565,245 @@
       "askHeading": "Ask Realt AI about the report",
       "askHint": "For example: \"What happens if we raise the budget a little?\"",
       "askCta": "Open the chat",
-      "disclaimer": "Realt AI is a decision aid, not financial or legal advice. Listings shown are examples until real listings are connected. Check important details before you decide."
+      "disclaimer": "Realt AI is a decision aid, not financial or legal advice. Listings shown are examples until real listings are connected. Check important details before you decide.",
+      "perMonth": "{price} a month",
+      "commuteNoWorkplace": "No workplace or school given, so commute isn't counted",
+      "question": {
+        "budget": "What price range really applies? The report is using a default for now.",
+        "commute": "How long a commute can you really live with, and how do you travel?",
+        "space": "How many bedrooms and bathrooms do you actually need?",
+        "weights": "Which matters most: budget, commute, space, safety, schools or lifestyle? Nothing is singled out yet.",
+        "conflict": "{title}: which matters more to you?"
+      },
+      "frame": {
+        "appreciate": {
+          "budget": "Financial breathing room tends to matter more over time, not less.",
+          "commute": "A short commute adds up: the time you save becomes many hours over a year.",
+          "space": "Having enough space rarely feels like a luxury after a few months. It becomes the normal you don't want to give up.",
+          "safety": "A safe area is easy to take for granted, and the first thing you'd miss if you moved.",
+          "schools": "Good schools are a decision whose value shows over years, not weeks.",
+          "lifestyle": "An area that fits how you live is something you notice every day, not just on moving day."
+        },
+        "regret": {
+          "budget": "A tight budget can feel fine at first, but leaves little room if life changes.",
+          "commute": "A long commute rarely feels better than on day one, and it adds up over the years.",
+          "space": "Feeling short of space gets more noticeable over time, especially if the household grows.",
+          "safety": "Feeling unsafe is easy to accept in the excitement of moving, and harder to live with once it wears off.",
+          "schools": "School quality is hard to change once you've moved in, so be sure now.",
+          "lifestyle": "An area that doesn't quite fit your life is a small daily friction that grows more than you'd think."
+        }
+      },
+      "empty": {
+        "noneInArea": "There are no homes in {place} in Realt AI yet. Try a wider area or another town.",
+        "noneForRent": "There are no matching rentals in Realt AI yet. Try searching to buy, or come back when more landlords have joined.",
+        "noneForSale": "There are no matching homes for sale yet. Try searching to rent.",
+        "allExcluded": "No home meets your requirements right now, usually because of the budget or a deal-breaker. Try changing one of them in the chat.",
+        "brokerNoListings": "The agency has no homes in Realt AI yet.",
+        "cta": "Change the search in the chat"
+      },
+      "conflict": {
+        "inverted-budget-range": {
+          "title": "Your budget range doesn't add up as entered",
+          "description": "The minimum budget is higher than the maximum. It's most likely a typing mistake rather than a real preference.",
+          "o1": {
+            "label": "Fix the numbers",
+            "description": "Swap or correct the minimum and maximum so the range shows what you can actually spend.",
+            "consequence": "Until it's fixed, every score is measured against a range that can't exist, so the ranking can't be trusted."
+          }
+        },
+        "budget-vs-location": {
+          "title": "Budget vs. location",
+          "description": "You want both a short commute and a strict budget, and both matter a lot to you. Homes close to jobs and transit almost always cost more than the same space further out. It's one of the clearest patterns in the Swedish housing market.",
+          "o1": {
+            "label": "Prioritise location",
+            "description": "Keep the short commute and let the budget stretch for the right home.",
+            "consequence": "You get time back every day for as long as you live there, but pay more or keep a smaller buffer."
+          },
+          "o2": {
+            "label": "Prioritise budget",
+            "description": "Keep the budget firm and accept a longer commute or a less central area.",
+            "consequence": "You keep financial freedom, but the commute adds up. Over a few years it becomes weeks of your life spent travelling."
+          },
+          "o3": {
+            "label": "Meet in the middle",
+            "description": "Loosen the commute limit a little, say from 15 to 30 minutes, instead of locking either one.",
+            "consequence": "More homes come into play without giving anything up completely, but decide which one matters more day to day."
+          }
+        },
+        "space-vs-budget-scale": {
+          "title": "A lot of space vs. the budget",
+          "description": "Four or more bedrooms is a big step up in both price and size, and you've rated space and budget as equally important. Large homes that also fit a strict budget are the exception in most Swedish cities.",
+          "o1": {
+            "label": "Keep the bedrooms, relax the budget",
+            "description": "Keep the space requirement and treat the budget ceiling as a starting point you can stretch.",
+            "consequence": "You get the room you need now, but a higher cost is a long commitment that can outlast the need."
+          },
+          "o2": {
+            "label": "Keep the budget, relax the bedrooms",
+            "description": "Consider whether three bedrooms with a flexible layout, such as a study, could work instead of four.",
+            "consequence": "You stay on budget today, but may need to move sooner if you run out of space, and moving costs money."
+          }
+        },
+        "commute-vs-lifestyle-nature": {
+          "title": "Peace and nature usually mean a longer commute",
+          "description": "You want to live close to nature and green space, but also want a short commute. Homes with real greenery and quiet usually sit further from the big workplaces, so the two pull in opposite directions.",
+          "o1": {
+            "label": "Allow a longer commute",
+            "description": "Give yourself 10–15 more minutes of commute to reach areas with real nature.",
+            "consequence": "A slightly longer daily commute is a small, predictable cost for surroundings you live in every day."
+          },
+          "o2": {
+            "label": "Look for green space in the city",
+            "description": "Prioritise homes near parks or water in the city rather than countryside nature.",
+            "consequence": "The commute stays short, but the sense of calm and space is smaller than in a suburb or the countryside."
+          }
+        },
+        "family-growth-vs-space": {
+          "title": "Family plans vs. today's space needs",
+          "description": "You're planning for a growing family, but the bedroom count is based on your household today. A home that fits now can feel cramped in a few years.",
+          "o1": {
+            "label": "Buy for the future",
+            "description": "Raise your minimum bedroom count by one now, even if you don't need it yet.",
+            "consequence": "Higher cost today, but you avoid moving again in a few years."
+          },
+          "o2": {
+            "label": "Buy for today and move later",
+            "description": "Keep the current requirement and treat this as a home for a period.",
+            "consequence": "Lower cost now, but moving again costs too: agent fees, the move and the disruption, that time with children."
+          }
+        },
+        "safety-vs-affordability": {
+          "title": "Safety vs. budget",
+          "description": "You've rated both safety and budget as critical, but a tight budget often leads to areas with lower safety. The two are often linked.",
+          "o1": {
+            "label": "Protect safety",
+            "description": "Make safety a requirement and let the budget absorb the difference.",
+            "consequence": "You pay for peace of mind for many years, with less room for other things."
+          },
+          "o2": {
+            "label": "Search a wider area",
+            "description": "Look further from the centre, where safety and price are often both better than closer in for the same money.",
+            "consequence": "You may trade some commute time for an area that meets both. Test it before assuming it can't be done."
+          }
+        },
+        "nature-vs-city-center": {
+          "title": "Nature and city-centre living are hard to have at once",
+          "description": "You've mentioned both nature and green space and living centrally. These are different environments, and one home rarely delivers both fully. Decide which matters more.",
+          "o1": {
+            "label": "Choose nature",
+            "description": "Prioritise greenery and quiet, and accept living further from the centre.",
+            "consequence": "You get a calmer everyday life, but further to the city's shops, restaurants and nightlife."
+          },
+          "o2": {
+            "label": "Choose the city centre",
+            "description": "Prioritise walkability and city life, and accept less green space.",
+            "consequence": "You get convenience and energy day to day, but nature takes a deliberate effort rather than being round the corner."
+          },
+          "o3": {
+            "label": "Look for a middle ground",
+            "description": "Consider areas known for parks or water that are still central.",
+            "consequence": "Fewer homes qualify, since the combination is rarer and often more expensive."
+          }
+        },
+        "nightlife-vs-noise-sensitivity": {
+          "title": "Nightlife and quiet pull in opposite directions",
+          "description": "You want to live near nightlife but have also said quiet matters. Areas with real nightlife are almost always louder, especially in the evenings and at weekends when you're likely to be home.",
+          "o1": {
+            "label": "Prioritise nightlife",
+            "description": "Accept some noise as the price of having bars and restaurants close by.",
+            "consequence": "It matters less if you go out a lot, but can start to wear on you if your habits change."
+          },
+          "o2": {
+            "label": "Prioritise quiet",
+            "description": "Live a short distance from the nightlife instead of in the middle of it: close enough to walk, far enough to sleep.",
+            "consequence": "You give up some spontaneity, but it's usually the most lasting compromise."
+          }
+        },
+        "wfh-vs-layout": {
+          "title": "Working from home vs. your space needs",
+          "description": "You work from home, but the bedroom count leaves no obvious room for a workspace. Working from the bedroom or living room long term is a common source of regret.",
+          "o1": {
+            "label": "Add a room for it",
+            "description": "Raise your minimum bedroom count by one for a dedicated office, even a small one.",
+            "consequence": "Higher cost now, but a real line between work and home. It matters more after a few months than during the search."
+          },
+          "o2": {
+            "label": "Plan for a flexible space",
+            "description": "Look for a bigger living room or a nook that fits a desk.",
+            "consequence": "Lower cost, but be honest about whether you can focus and switch off in the same room."
+          }
+        },
+        "pets-vs-rental-restrictions": {
+          "title": "Pets can narrow your options",
+          "description": "You have pets. Many buildings restrict or ban animals, rentals in particular but also some housing co-ops. It doesn't always show in the listing, so ask rather than assume.",
+          "o1": {
+            "label": "Check the pet rules early",
+            "description": "Ask directly about pet rules, in the co-op's bylaws or with the landlord, before you get attached to a home.",
+            "consequence": "A little homework saves a much bigger disappointment if you're turned down later."
+          },
+          "o2": {
+            "label": "Make pet-friendly a must-have",
+            "description": "Add it to your must-haves if you haven't already.",
+            "consequence": "It becomes a visible part of the matching instead of something you find out late."
+          }
+        },
+        "future-plans-vs-budget": {
+          "title": "Future plans vs. today's budget",
+          "description": "Your plans, such as more children or staying long term, usually mean bigger needs later, while the budget is tight today. Buying right at the edge of your budget leaves little room if those plans happen.",
+          "o1": {
+            "label": "Build in a buffer",
+            "description": "Leave room between your maximum budget and what you can borrow or want to spend.",
+            "consequence": "Fewer homes to choose from today, but you're not stretched if life changes as planned."
+          },
+          "o2": {
+            "label": "Expect to move again",
+            "description": "Optimise for today's budget and see the home as a step on the way.",
+            "consequence": "Lower risk now, but another move has real costs. A good choice only if you expect it from the start."
+          }
+        },
+        "ownership-vs-flexibility": {
+          "title": "You want both long-term stability and flexibility",
+          "description": "You've mentioned both a long-term home and flexibility or a shorter stay. These usually point to very different homes, buying or renting, a long or short contract, and are worth settling first.",
+          "o1": {
+            "label": "Decide the real time horizon",
+            "description": "Decide honestly whether the next move is 1–2 years away or completely open. The answer changes what's worth optimising for.",
+            "consequence": "Buying with a short horizon risks costs eating any gain, and renting long term once you've settled means paying for flexibility you don't use."
+          },
+          "o2": {
+            "label": "Rent now, buy later",
+            "description": "Treat it as two decisions in a row instead of one home that has to do both.",
+            "consequence": "You keep flexibility while your plans take shape, but build no equity meanwhile."
+          }
+        },
+        "parking-vs-central-location": {
+          "title": "Parking vs. a central location",
+          "description": "You want parking and also a short, central commute. Private parking is rare and often expensive in central areas, so the two compete for the same few spaces.",
+          "o1": {
+            "label": "Keep parking, relax the commute",
+            "description": "Allow a slightly longer commute for secure, cheaper parking.",
+            "consequence": "More predictable car costs, for a few extra minutes each day."
+          },
+          "o2": {
+            "label": "Keep the location, use public transport",
+            "description": "Consider whether you need a car when living this centrally. Public transport may cover most of it.",
+            "consequence": "You could save a lot on parking, insurance and perhaps the car itself, but only if your travel really fits."
+          }
+        },
+        "accessibility-vs-older-buildings": {
+          "title": "Accessibility vs. older buildings with character",
+          "description": "You need accessibility and also like older buildings with character. Older buildings, especially in city centres, more often lack lifts, step-free entrances and other features new builds must have.",
+          "o1": {
+            "label": "Prioritise accessibility",
+            "description": "Make accessibility a requirement and look at well-built newer buildings.",
+            "consequence": "You lose some character, but everyday life works every day, and charm is something you notice less over time."
+          },
+          "o2": {
+            "label": "Look for renovated exceptions",
+            "description": "Some older buildings have added lifts or step-free entrances. They exist but are rarer, so ask specifically.",
+            "consequence": "Both wishes can be met if you find one, but the choice gets much smaller."
+          }
+        }
+      }
     },
     "header": {
       "eyebrow": "Realt Decision Report",
@@ -637,7 +879,7 @@
     "criticalConcern": "Critical concern",
     "compromises": "Compromises",
     "viewOriginalListing": "View original listing",
-    "originalListingTooltip": "Live listings (Hemnet, Booli, broker, landlord) are coming soon — not connected yet.",
+    "originalListingTooltip": "Live listings (Hemnet, Booli, estate agents, landlords) are coming soon — not connected yet.",
     "seeFullAnalysis": "See the full analysis behind this score",
     "breakdown": {
       "toggle": "See the full match breakdown",
@@ -647,7 +889,7 @@
   "account": {
     "signIn": "Sign in",
     "signOut": "Sign out",
-    "mySearches": "My searches",
+    "mySearches": "Saved searches",
     "signedInAs": "Signed in as {email}",
     "dialog": {
       "title": "Sign in",
@@ -710,10 +952,10 @@
     "error": "Could not save this search. Please try again."
   },
   "mySearches": {
-    "metaTitle": "My searches",
+    "metaTitle": "Saved searches",
     "metaDescription": "Saved searches you can revisit anytime.",
-    "heading": "My searches",
-    "subheading": "Saved priorities from past sessions. Pick one up where you left off.",
+    "heading": "Saved searches",
+    "subheading": "Searches you saved from a decision report. Open one to see the matches again.",
     "savedOn": "Saved {date}",
     "viewMatches": "View matches",
     "delete": "Delete",
@@ -728,7 +970,14 @@
       "heading": "Sign in to see your saved searches",
       "description": "Saved searches are tied to your mock account.",
       "cta": "Sign in"
-    }
+    },
+    "intent": {
+      "buy": "Buying a home",
+      "rent": "Renting a home",
+      "any": "Home search"
+    },
+    "itemDetails": "{budget} · at least {bedrooms, plural, one {# bedroom} other {# bedrooms}}",
+    "upTo": "up to {max}"
   },
   "legal": {
     "draftNotice": {
@@ -750,23 +999,27 @@
         {
           "heading": "What information we collect",
           "paragraphs": [
-            "The free-text description of your housing priorities that you type into the onboarding flow, and the structured priorities derived from it (budget, commute, bedrooms and bathrooms, must-haves, deal-breakers, and lifestyle preferences).",
-            "Your selected language and theme preference.",
-            "Standard technical data such as your IP address, used only to apply rate limits that protect the service from abuse. This is currently held only in server memory for a short rolling window and is not stored permanently."
+            "What you tell Realt AI in the chat: where you want to live, whether you want to rent or buy, your household, your budget and your answers about everyday life and wishes, plus the structured priorities derived from them (budget, commute, bedrooms and bathrooms, must-haves, deal-breakers and lifestyle).",
+            "Addresses you choose to add yourself, for example of your work, school, family or friends, so the map can show the route and travel time there.",
+            "If you create an account: your email address and the name you give, plus searches you choose to save.",
+            "If you join the waitlist: your email address and your language.",
+            "Your chosen language and theme.",
+            "Standard technical data such as your IP address, used only to limit the number of requests and protect the service from abuse."
           ]
         },
         {
           "heading": "How we use your information",
           "paragraphs": [
-            "To operate the core feature of the product: understanding your priorities and generating explainable property matches.",
-            "If an AI provider is configured, the free-text description you provide may be sent to OpenAI, L.L.C. (a third-party AI provider based in the United States) to extract structured priorities from it. Realt AI instructs this provider not to use API inputs to train its models. If no AI provider is configured, priorities are extracted entirely on our own server, without any third party involved."
+            "To run the core of the service: understand your priorities, produce explainable housing matches and show the area around each home on a map.",
+            "During development, what you write in the chat may be sent to an AI provider (currently Google Gemini) to interpret your answers. Development uses test data only. Before launch we will move to a paid service where what you write is not used to train the provider's models. If no AI provider is connected, your answers are interpreted entirely on our own server.",
+            "The map loads map tiles and place information from OpenFreeMap and OpenStreetMap. Addresses you add are sent to OpenStreetMap's Nominatim service to find the location, and routes are calculated by an open routing service based on OpenStreetMap. Satellite images come from Esri."
           ]
         },
         {
           "heading": "Where your information is stored",
           "paragraphs": [
-            "At this stage of development, Realt AI does not operate a persistent database. The priorities you enter are held only in your browser's session storage for the duration of your visit, and are not stored on Realt AI's servers beyond the time needed to process a single request.",
-            "This will change as account and saved-search features are introduced. This policy will be updated, and made clearly current, before any such feature is launched."
+            "Your chat history and answers are stored in your own browser. Accounts, saved searches and the waitlist are stored in our database at Supabase (within the EU).",
+            "Estate agencies using Realt AI Work sign in with an access code. The code is stored only in hashed form, and the agency's chats are stored in the browser at the agency."
           ]
         },
         {
@@ -890,7 +1143,7 @@
     "emptyHeading": "What kind of home are you looking for?",
     "newChat": "New search",
     "newChatTitle": "New search",
-    "history": "Your searches",
+    "history": "Previous chats",
     "noHistory": "Your searches will appear here.",
     "deleteChat": "Delete",
     "showMenu": "Open sidebar",
@@ -916,17 +1169,17 @@
     "forSeekersText": "Back to the chat for people looking for a home.",
     "metaTitleBroker": "Realt AI for estate agents",
     "metaDescriptionBroker": "Chat with Realt AI about your listings and buyers.",
-    "tenureAckRentArea": "Got it, you want to rent in {city}, {area} area. I'm setting our search there.",
-    "tenureAckBuyArea": "Got it, you want to buy in {city}, {area} area. I'm setting our search there.",
+    "tenureAckRentArea": "Got it, you want to rent in the {area} area of {city}. I'm setting our search there.",
+    "tenureAckBuyArea": "Got it, you want to buy in the {area} area of {city}. I'm setting our search there.",
     "firstQuestion": "Where do you want to live? Tell me the place and the city.",
-    "placeholderLocation": "Place and city, e.g. Södermalm, Stockholm",
+    "placeholderLocation": "e.g. Södermalm, Stockholm",
     "placeholderTenure": "Rent or buy?",
     "askTenure": "Great. Do you want to rent or buy?",
     "askTenureAgain": "Please choose rent or buy.",
     "rent": "Rent",
     "buy": "Buy",
     "rentNext": "Got it, renting in {city}. I'll point you to rental homes there. (The rental page is coming soon.)",
-    "buyNext": "Got it, buying in {city}. I'll connect you with a broker there. (Broker connections are coming soon.)",
+    "buyNext": "Got it, buying in {city}. I'll connect you with an estate agent there. (Estate agent connections are coming soon.)",
     "continuePrompt": "In the meantime, tell me about the home you're looking for — budget, commute, space, safety, schools or lifestyle — in your own words.",
     "startLate": "Let's find your next home, {name}.",
     "startLateNoName": "Let's find your next home.",
@@ -1142,7 +1395,7 @@
     "trBike": "Bike",
     "trWalk": "Mostly walking",
     "vibeQuiet": "Quiet and green",
-    "vibeLively": "Lively, close to the city center",
+    "vibeLively": "Lively, close to the city centre",
     "vibeFamily": "Family friendly",
     "vibeNature": "Close to nature and the sea",
     "schoolsImportant": "Good schools are very important",
@@ -1255,10 +1508,6 @@
     "placeholderScope": "Only this area, or nearby too?",
     "placeholderHousehold": "e.g. me and my girlfriend",
     "placeholderRooms": "Share or separate rooms?",
-    "brokerGreeting": "Welcome to {office}",
-    "brokerStartLine": "We search your homes for sale in and around {city}.",
-    "brokerFirstQuestion": "Who will live in the home? Describe the client and their household.",
-    "brokerSignOut": "Sign the agency out",
     "brokerLogin": {
       "eyebrow": "Realt AI Work",
       "title": "Sign in your agency",
@@ -1366,7 +1615,59 @@
             "question": "Which of these matters most to the client? Pick up to two."
           }
         }
-      }
+      },
+      "placeholder": "Type the client's answer…"
+    },
+    "brokerGreeting1": "Welcome to {office}",
+    "brokerGreeting2": "Ready for the next client?",
+    "brokerGreeting3": "New client at the office?",
+    "brokerGreeting4": "Who are you helping today?",
+    "brokerGreeting5": "Time to find the right home for a client",
+    "brokerGreeting6": "Hi, {office}",
+    "brokerStartLine1": "We search your homes for sale in and around {city}.",
+    "brokerStartLine2": "Tell me about the client, and I'll match them against your listings in {city}.",
+    "brokerStartLine3": "A few questions about the client, then I'll show which of your homes fit best.",
+    "brokerStartLine4": "Together we'll put together a decision report the client can take home.",
+    "brokerStartLine5": "I ask the questions, you and the client answer. I'll handle the rest.",
+    "brokerStartLine6": "The more you tell me about the client, the sharper the match.",
+    "brokerFirstQuestion1": "Who will live in the home? Describe the client and their household.",
+    "brokerFirstQuestion2": "Let's start with the household: who will live there?",
+    "brokerFirstQuestion3": "Who is the client, and who is moving with them?",
+    "brokerFirstQuestion4": "Who will live in the home, and how many are they?",
+    "brokerMenu": {
+      "menuLabel": "Agency menu",
+      "language": "Language",
+      "theme": "Theme",
+      "themeLight": "Light",
+      "themeDark": "Dark",
+      "themeSystem": "Same as device",
+      "signOut": "Sign the agency out",
+      "settings": "Settings",
+      "settingsDescription": "Applies to the chat at this agency.",
+      "office": "Estate agency",
+      "languageHint": "Switch to Swedish or English to suit the client. The whole chat and the AI change language right away."
+    },
+    "tags": {
+      "quiet": "Quiet",
+      "walkable": "Walkable",
+      "family-friendly": "Family-friendly",
+      "urban": "City life",
+      "suburban": "Suburban",
+      "nightlife": "Nightlife",
+      "near-parks": "Near parks",
+      "city-center": "Central",
+      "nature": "Close to nature",
+      "pets": "Pets",
+      "home-office": "Home office",
+      "accessible": "Accessible",
+      "historic-character": "Older building with character",
+      "flexible-tenure": "Flexible stay",
+      "long-term-ownership": "Long-term home",
+      "family-growth-planned": "Planning a family",
+      "parking": "Parking",
+      "balcony": "Balcony",
+      "elevator": "Lift",
+      "garden": "Garden"
     }
   },
   "accountMenu": {
@@ -1376,7 +1677,7 @@
     "signInDescription": "Sign in to save searches and pick up where you left off.",
     "profile": "Profile",
     "settings": "Settings",
-    "mySearches": "My searches",
+    "mySearches": "Saved searches",
     "signOut": "Sign out"
   },
   "settings": {
@@ -1471,5 +1772,11 @@
     "deleteLabel": "Remove {name}",
     "confirmDelete": "Yes, remove",
     "cancel": "Cancel"
+  },
+  "notFound": {
+    "title": "This page doesn't exist",
+    "text": "The link may be wrong, or the page has moved.",
+    "home": "To the home page",
+    "search": "Find my next home"
   }
 }

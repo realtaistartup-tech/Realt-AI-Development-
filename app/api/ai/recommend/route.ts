@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 
 import { brokerFromRequest } from "@/lib/broker/session";
+import { matchesPlace } from "@/lib/location-match";
 import { recommendationRequestSchema } from "@/lib/validation";
 import { checkRateLimit, getClientKey } from "@/lib/rate-limit";
 import { getPropertyRepository } from "@/services/persistence";
@@ -36,8 +37,9 @@ export async function POST(request: Request) {
     );
   }
 
-  const { priorities, confidence, audience } = parsed.data;
+  const { priorities, confidence, audience, place, scope, commuteKnown } = parsed.data;
   let properties = await getPropertyRepository().listAll();
+  let noneInArea = false;
   if (audience === "broker") {
     // Realt AI Work: only the signed-in agency's own listings.
     const office = await brokerFromRequest(request);
@@ -45,8 +47,15 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Agency sign-in required." }, { status: 401 });
     }
     properties = properties.filter((property) => property.officeId === office.id);
+  } else if (place) {
+    // Home seekers only see homes in (or, if they asked for it, around) the place they named.
+    properties = properties.filter((property) => matchesPlace(property, place, scope));
+    noneInArea = properties.length === 0;
   }
-  const report = buildDecisionReport(priorities, confidence ?? FULLY_CONFIRMED, properties);
+  const report = buildDecisionReport(priorities, confidence ?? FULLY_CONFIRMED, properties, {
+    commuteKnown,
+    noneInArea,
+  });
 
   return NextResponse.json(report, { status: 200 });
 }

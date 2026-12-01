@@ -16,6 +16,8 @@ export const userPrioritiesSchema = z
   .object({
     budgetMin: z.number().nonnegative().max(50_000_000),
     budgetMax: z.number().positive().max(50_000_000),
+    // Without this the server can't tell a rent search from a buy search.
+    housingIntent: z.enum(["buy", "rent"]).optional(),
     commuteMaxMinutes: z.number().int().positive().max(240),
     commuteMode: z.enum(["drive", "transit", "walk", "bike"]),
     minBedrooms: z.number().int().min(0).max(10),
@@ -59,6 +61,11 @@ export const recommendationRequestSchema = z.object({
   // "broker" = Realt AI Work. Only narrows the listings to the agency in the
   // session cookie; the server never trusts an agency id from the body.
   audience: z.enum(["seeker", "broker"]).optional(),
+  // Where the person wants to live and how wide to look, from the chat.
+  place: z.string().trim().max(200).optional(),
+  scope: z.enum(["only", "nearby", "wider"]).optional(),
+  // False when no workplace was given, so commute is left out of the scoring.
+  commuteKnown: z.boolean().optional(),
 });
 
 export type RecommendationRequest = z.infer<typeof recommendationRequestSchema>;

@@ -2,16 +2,26 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { AlertTriangle, ArrowLeft, Check, Maximize2, Loader2, MapPin, MessageSquare, Share2 } from "lucide-react";
+import { AlertTriangle, ArrowLeft, Check, Home, Maximize2, Loader2, MapPin, MessageSquare, Share2 } from "lucide-react";
 
 import { Link } from "@/i18n/navigation";
 import { Button } from "@/components/ui/button";
 import { Logo } from "@/components/logo";
+import { WorkLockup } from "@/features/assistant/work-intro";
 import { PrintExpandDetails } from "@/components/print-expand-details";
 import { loadPriorities, loadReportContext, type ReportContext } from "@/hooks/use-priorities-store";
 import { formatPrice } from "@/lib/format";
 import { cn } from "@/lib/utils";
-import type { DecisionReport as DecisionReportData, MatchFactor, MatchResult, UserPriorities } from "@/types";
+import type {
+  DecisionReport as DecisionReportData,
+  MatchFactor,
+  MatchResult,
+  PriorityConflict,
+  PriorityFieldKey,
+  Property,
+  UserPriorities,
+} from "@/types";
+import { PRIORITY_FIELD_ORDER } from "@/types";
 import { MapCard } from "./map-card";
 import { ReportSettingsMenu } from "./report-settings-menu";
 import { SaveSearchButton } from "./save-search-button";
@@ -39,7 +49,47 @@ function scoreTier(score: number): "strong" | "partial" | "weak" {
   return "weak";
 }
 
-type Translate = (key: string, values?: Record<string, string | number>) => string;
+type Translate = ((key: string, values?: Record<string, string | number>) => string) & { has: (key: string) => boolean };
+
+/** Listing illustrations are placeholder SVGs until real photos exist; draw a theme-aware placeholder instead. */
+function PropertyImage({ property, className, lazy }: { property: Property; className?: string; lazy?: boolean }) {
+  if (!property.imageUrl || property.imageUrl.endsWith(".svg")) {
+    return (
+      <div className={cn("flex items-center justify-center bg-secondary text-muted-foreground", className)} role="img" aria-label={property.title}>
+        <Home className="h-14 w-14 opacity-40" strokeWidth={1.25} aria-hidden="true" />
+      </div>
+    );
+  }
+  return (
+    // eslint-disable-next-line @next/next/no-img-element -- listing photos come from many hosts
+    <img src={property.imageUrl} alt={property.title} loading={lazy ? "lazy" : undefined} className={cn("object-cover", className)} />
+  );
+}
+
+/** A conflict in the reader's language; falls back to the engine's English text for unknown ids. */
+function conflictText(conflict: PriorityConflict, tr: Translate) {
+  const base = `conflict.${conflict.id}`;
+  const has = tr.has(`${base}.title`);
+  return {
+    title: has ? tr(`${base}.title`) : conflict.title,
+    description: has ? tr(`${base}.description`) : conflict.description,
+    options: conflict.options.map((option, index) => {
+      const key = `${base}.o${index + 1}`;
+      const known = has && tr.has(`${key}.label`);
+      return {
+        label: known ? tr(`${key}.label`) : option.label,
+        description: known ? tr(`${key}.description`) : option.description,
+        consequence: known ? tr(`${key}.consequence`) : option.longTermConsequence,
+      };
+    }),
+  };
+}
+
+/** Must-haves the home lacks (same rule as the scoring engine). */
+function missedMustHaves(m: MatchResult, p: UserPriorities): string[] {
+  const amenities = m.property.amenities.map((a) => a.trim().toLowerCase());
+  return p.mustHaves.filter((item) => item.trim() && !amenities.includes(item.trim().toLowerCase()));
+}
 
 /**
  * One line about one factor of a home, in the reader's language. Built from
@@ -49,12 +99,13 @@ type Translate = (key: string, values?: Record<string, string | number>) => stri
 function factorLine(m: MatchResult, f: MatchFactor, p: UserPriorities, tr: Translate, mode: string): string {
   const met = f.score >= 70 && !f.isRisk;
   const prop = m.property;
+  const money = (value: number) => (p.housingIntent === "rent" ? tr("perMonth", { price: formatPrice(value) }) : formatPrice(value));
   switch (f.category) {
     case "budget":
-      if (met) return tr("f.budgetOk", { price: formatPrice(prop.price) });
+      if (prop.price >= p.budgetMin && prop.price <= p.budgetMax) return tr("f.budgetOk", { price: money(prop.price) });
       return prop.price > p.budgetMax
-        ? tr("f.budgetOver", { price: formatPrice(prop.price), max: formatPrice(p.budgetMax) })
-        : tr("f.budgetUnder", { price: formatPrice(prop.price) });
+        ? tr("f.budgetOver", { price: money(prop.price), max: money(p.budgetMax) })
+        : tr("f.budgetUnder", { price: money(prop.price) });
     case "commute": {
       const minutes = prop.commuteMinutesByMode[p.commuteMode];
       if (minutes === undefined) return tr("f.commuteUnknown");
@@ -76,7 +127,8 @@ function factorLine(m: MatchResult, f: MatchFactor, p: UserPriorities, tr: Trans
 
 /** The home's met and unmet factors, most important first. */
 function splitFactors(m: MatchResult) {
-  const sorted = [...m.factors].sort((a, b) => b.weight - a.weight);
+  // Weight 0 = not scored (e.g. commute with no workplace given): nothing to say about it.
+  const sorted = [...m.factors].filter((f) => f.weight > 0).sort((a, b) => b.weight - a.weight);
   return {
     met: sorted.filter((f) => f.score >= 70 && !f.isRisk),
     unmet: sorted.filter((f) => !(f.score >= 70 && !f.isRisk)),
@@ -119,6 +171,9 @@ export function DecisionReport() {
         priorities: loaded.priorities,
         confidence: loaded.confidence,
         audience: reportContext?.audience,
+        place: reportContext?.audience === "broker" ? undefined : reportContext?.place,
+        scope: reportContext?.scope,
+        commuteKnown: Boolean(reportContext?.profile?.work || reportContext?.profile?.workAddress),
       }),
     })
       .then(async (response) => {
@@ -224,13 +279,42 @@ export function DecisionReport() {
   const confidenceBars = Math.max(1, Math.round(report.confidenceScore / 25));
   const modeLabel = ta(`mode_${priorities.commuteMode}` as never);
   const trLoose = tr as unknown as Translate;
+  const isBroker = context?.audience === "broker";
+  const money = (value: number) => (tenure === "rent" ? tr("perMonth", { price: formatPrice(value) }) : formatPrice(value));
+  const conflicts = report.conflicts.map((conflict) => ({ conflict, text: conflictText(conflict, trLoose) }));
+  const bestFactors = best ? best.factors.filter((f) => f.weight > 0) : [];
+  const appreciate = best
+    ? bestFactors
+        .filter((f) => f.score >= 75 && !f.isRisk)
+        .map((f) => `${factorLine(best, f, priorities, trLoose, modeLabel)}. ${tr(`frame.appreciate.${f.category}`)}`)
+    : [];
+  const regret = best
+    ? [
+        ...bestFactors.filter((f) => f.isRisk).map((f) => `${factorLine(best, f, priorities, trLoose, modeLabel)}. ${tr(`frame.regret.${f.category}`)}`),
+        ...missedMustHaves(best, priorities).map((item) => tr("f.missingMustHave", { item })),
+      ]
+    : [];
+  const openQuestions = [
+    ...PRIORITY_FIELD_ORDER.filter((field: PriorityFieldKey) => !report.confidence[field] && !(field === "commute" && !report.commuteKnown)).map(
+      (field) => tr(`question.${field}`),
+    ),
+    ...conflicts.filter(({ conflict }) => conflict.severity !== "low").map(({ text }) => tr("question.conflict", { title: text.title })),
+  ].slice(0, 8);
+  const emptyText = report.emptyReason
+    ? tr(`empty.${isBroker && report.emptyReason === "noneInArea" ? "brokerNoListings" : report.emptyReason}`, { place: context?.place ?? "" })
+    : tr("homesEmpty");
   const bestSplit = best ? splitFactors(best) : { met: [], unmet: [] };
   const bestStrengths = best ? bestSplit.met.slice(0, 3).map((f) => factorLine(best, f, priorities, trLoose, modeLabel)) : [];
   const firstSteps = best ? bestSplit.unmet.slice(0, 2).map((f) => factorLine(best, f, priorities, trLoose, modeLabel)) : [];
   const profileEntries = PROFILE_ORDER.filter((key) => context?.profile?.[key]);
   const doneCount = checks.filter((key) => checked[key]).length;
   const headingKey = best ? "headlineBest" : "headlineNone";
-  const generated = new Date(report.generatedAt).toLocaleDateString(locale, { year: "numeric", month: "long", day: "numeric" });
+  // British English dates ("1 December 2026"), matching the rest of the English copy.
+  const generated = new Date(report.generatedAt).toLocaleDateString(locale === "en" ? "en-GB" : locale, {
+    year: "numeric",
+    month: "long",
+    day: "numeric",
+  });
   const kindOf = (m: MatchResult) =>
     m.property.agentKind ?? ((m.property.listingType ?? tenure) === "rent" ? "landlord" : "broker");
   const listingButton = (m: MatchResult) => {
@@ -243,10 +327,13 @@ export function DecisionReport() {
             <a href={m.property.listingUrl} target="_blank" rel="noopener noreferrer">{label} →</a>
           </Button>
         ) : (
-          <>
-            <Button variant="outline" className="rounded-full disabled:opacity-100" disabled>{label} →</Button>
-            <p className="mt-2 text-xs text-muted-foreground">{tr("agent.comingSoon")}</p>
-          </>
+          <p className="text-sm text-muted-foreground">
+            {isBroker
+              ? tr("agent.yourListing")
+              : m.property.agentName
+                ? tr("agent.shownBy", { name: m.property.agentName })
+                : tr(`agent.${kind}Text`)}
+          </p>
         )}
       </div>
     );
@@ -286,15 +373,15 @@ export function DecisionReport() {
 
       {/* Top row: the Realt AI wordmark where the site header shows it, plus save, share and settings */}
       <div className="px-4 pt-3 sm:px-6 sm:pt-4">
-        <div className="mx-auto flex min-h-14 max-w-6xl flex-wrap items-center justify-between gap-3 px-3 sm:px-5">
+        <div className="mx-auto flex min-h-14 max-w-6xl items-center justify-between gap-3 px-1 sm:px-5">
           <Link href="/" className="flex shrink-0 items-center" aria-label="Realt AI">
-            <Logo className="h-4 sm:h-5" />
+            {context?.audience === "broker" ? <WorkLockup size="md" /> : <Logo className="h-4 sm:h-5" />}
           </Link>
-          <div className="flex flex-wrap items-center gap-2 print:hidden">
-            <SaveSearchButton priorities={priorities} />
-            <Button variant="outline" size="sm" className="rounded-full" onClick={() => void share()}>
+          <div className="flex shrink-0 items-center gap-2 print:hidden">
+            {!isBroker && <SaveSearchButton priorities={priorities} compact />}
+            <Button variant="outline" size="sm" className="rounded-full" onClick={() => void share()} aria-label={tr("share")}>
               <Share2 className="h-4 w-4" aria-hidden="true" />
-              {copied ? tr("linkCopied") : tr("share")}
+              <span className="hidden sm:inline">{copied ? tr("linkCopied") : tr("share")}</span>
             </Button>
             <ReportSettingsMenu />
           </div>
@@ -317,8 +404,7 @@ export function DecisionReport() {
             {best && (
               <article className="flex min-w-0 flex-[999_1_560px] flex-wrap overflow-hidden rounded-3xl border border-border">
                 <div className="relative min-h-[260px] flex-[1_1_280px] bg-secondary">
-                  {/* eslint-disable-next-line @next/next/no-img-element -- mock illustrations until real listing photos */}
-                  <img src={best.property.imageUrl} alt={best.property.title} className="absolute inset-0 h-full w-full object-cover" />
+                  <PropertyImage property={best.property} className="absolute inset-0 h-full w-full" />
                 </div>
                 <div className="flex flex-[1_1_300px] flex-col gap-4 p-6 sm:p-7">
                   <div className="flex flex-wrap items-center gap-2">
@@ -326,7 +412,7 @@ export function DecisionReport() {
                   </div>
                   <div>
                     <h2 className="text-2xl font-semibold">{best.property.title}</h2>
-                    <p className="mt-2 text-3xl font-bold tracking-tight tabular-nums">{formatPrice(best.property.price)}</p>
+                    <p className="mt-2 text-3xl font-bold tracking-tight tabular-nums">{money(best.property.price)}</p>
                     <p className="mt-1 flex items-center gap-1 text-sm text-muted-foreground">
                       <MapPin className="h-3.5 w-3.5" aria-hidden="true" />
                       {best.property.address}, {best.property.city}
@@ -366,11 +452,11 @@ export function DecisionReport() {
                         strokeDasharray={`${(report.realtScore / 100) * 276.5} 276.5`}
                       />
                     </svg>
-                    <span className="absolute inset-0 flex items-center justify-center text-3xl font-bold tabular-nums">{report.realtScore}</span>
+                    <span className="absolute inset-0 flex items-center justify-center text-3xl font-bold tabular-nums">{best ? report.realtScore : "–"}</span>
                   </div>
                   <div>
                     <p className="text-xs font-semibold uppercase tracking-[0.08em] text-muted-foreground">Realt Score</p>
-                    <p className="mt-1 text-[15px] leading-snug">{tr(`score.${scoreTier(report.realtScore)}`)}</p>
+                    <p className="mt-1 text-[15px] leading-snug">{best ? tr(`score.${scoreTier(report.realtScore)}`) : tr("score.none")}</p>
                   </div>
                 </div>
                 <div className="border-t border-border bg-secondary/50 px-6 py-5">
@@ -395,7 +481,7 @@ export function DecisionReport() {
                 </div>
               )}
 
-              <MapCard property={best?.property} profile={context?.profile} />
+              {best && <MapCard property={best.property} profile={context?.profile} />}
             </aside>
           </div>
         </section>
@@ -406,7 +492,12 @@ export function DecisionReport() {
           <h2 id="homes-heading" className="mt-2 text-2xl font-semibold tracking-tight sm:text-3xl">{tr("homesHeading", { count: matches.length })}</h2>
 
           {matches.length === 0 ? (
-            <p className="mt-6 text-muted-foreground">{tr("homesEmpty")}</p>
+            <div className="mt-6 max-w-2xl rounded-2xl bg-secondary p-6">
+              <p className="text-[15px] leading-relaxed">{emptyText}</p>
+              <Button asChild variant="outline" className="mt-4 rounded-full print:hidden">
+                <Link href={isBroker ? "/broker" : "/assistant"}>{tr("empty.cta")}</Link>
+              </Button>
+            </div>
           ) : focused ? (
             <article className="mt-8 overflow-hidden rounded-3xl border-2 border-foreground motion-ok chat-message-in">
               <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-6 py-4">
@@ -420,13 +511,12 @@ export function DecisionReport() {
               </div>
               <div className="flex flex-wrap">
                 <div className="relative min-h-[280px] flex-[1_1_320px] bg-secondary">
-                  {/* eslint-disable-next-line @next/next/no-img-element -- mock illustrations until real listing photos */}
-                  <img src={focused.property.imageUrl} alt={focused.property.title} className="absolute inset-0 h-full w-full object-cover" />
+                  <PropertyImage property={focused.property} className="absolute inset-0 h-full w-full" />
                 </div>
                 <div className="flex flex-[1_1_420px] flex-col gap-5 p-6 sm:p-8">
                   <div>
                     <h3 className="text-2xl font-semibold">{focused.property.title}</h3>
-                    <p className="mt-2 text-3xl font-bold tracking-tight tabular-nums">{formatPrice(focused.property.price)}</p>
+                    <p className="mt-2 text-3xl font-bold tracking-tight tabular-nums">{money(focused.property.price)}</p>
                     <p className="mt-1 flex items-center gap-1 text-sm text-muted-foreground">
                       <MapPin className="h-3.5 w-3.5" aria-hidden="true" />
                       {focused.property.address}, {focused.property.city}
@@ -439,7 +529,7 @@ export function DecisionReport() {
               <div className="border-t border-border p-6 sm:p-8">
                 <h4 className="text-xs font-semibold uppercase tracking-[0.08em] text-muted-foreground">{tr("analysisHeading")}</h4>
                 <div className="mt-4 space-y-4">
-                  {[...focused.factors].sort((x, y) => y.weight - x.weight).map((f) => (
+                  {[...focused.factors].filter((f) => f.weight > 0).sort((x, y) => y.weight - x.weight).map((f) => (
                     <div key={f.category} className="grid items-center gap-x-4 gap-y-1 [grid-template-columns:8rem_1fr_3rem]">
                       <span className="text-[15px] font-medium">{tr(`cat.${f.category}`)}</span>
                       <span className="h-2 overflow-hidden rounded-full bg-muted" aria-hidden="true">
@@ -462,8 +552,7 @@ export function DecisionReport() {
                   className={cn("flex flex-col overflow-hidden rounded-3xl border", index === 0 ? "border-2 border-foreground" : "border-border")}
                 >
                   <div className="relative aspect-[16/10] bg-secondary">
-                    {/* eslint-disable-next-line @next/next/no-img-element -- mock illustrations until real listing photos */}
-                    <img src={m.property.imageUrl} alt={m.property.title} loading="lazy" className="h-full w-full object-cover" />
+                    <PropertyImage property={m.property} className="h-full w-full" lazy />
                     <span
                       className={cn(
                         "absolute left-3 top-3 rounded-full px-2.5 py-1 text-xs font-bold",
@@ -484,7 +573,7 @@ export function DecisionReport() {
                   <div className="flex flex-1 flex-col gap-4 p-5">
                     <div>
                       <h3 className="font-semibold">{m.property.title}</h3>
-                      <p className="mt-1 text-xl font-bold tracking-tight tabular-nums">{formatPrice(m.property.price)}</p>
+                      <p className="mt-1 text-xl font-bold tracking-tight tabular-nums">{money(m.property.price)}</p>
                       <p className="mt-0.5 flex items-center gap-1 text-sm text-muted-foreground">
                         <MapPin className="h-3.5 w-3.5" aria-hidden="true" />
                         {m.property.address}, {m.property.city}
@@ -514,10 +603,10 @@ export function DecisionReport() {
                   </thead>
                   <tbody>
                     <tr className="border-t border-border">
-                      <th scope="row" className="px-3 py-2.5 text-left font-normal">{tr("rowBudget", { max: formatPrice(priorities.budgetMax) })}</th>
+                      <th scope="row" className="px-3 py-2.5 text-left font-normal">{tr("rowBudget", { max: money(priorities.budgetMax) })}</th>
                       {compare.map((m) => (
                         <td key={m.property.id} className={cn("px-3 py-2.5", m.property.price > priorities.budgetMax && "text-warning")}>
-                          {formatPrice(m.property.price)}
+                          {money(m.property.price)}
                         </td>
                       ))}
                     </tr>
@@ -529,7 +618,7 @@ export function DecisionReport() {
                         </td>
                       ))}
                     </tr>
-                    <tr className="border-t border-border">
+                    {report.commuteKnown && <tr className="border-t border-border">
                       <th scope="row" className="px-3 py-2.5 text-left font-normal">{tr("rowCommute", { max: priorities.commuteMaxMinutes })}</th>
                       {compare.map((m) => {
                         const minutes = commuteOf(m);
@@ -539,7 +628,7 @@ export function DecisionReport() {
                           </td>
                         );
                       })}
-                    </tr>
+                    </tr>}
                     <tr className="border-t border-border">
                       <th scope="row" className="px-3 py-2.5 text-left font-normal">{tr("rowSafety")}</th>
                       {compare.map((m) => <td key={m.property.id} className="px-3 py-2.5">{m.property.neighborhoodSafetyScore}/100</td>)}
@@ -569,13 +658,19 @@ export function DecisionReport() {
               <p className="text-xs font-semibold uppercase text-muted-foreground">{tr("cat.budget")}</p>
               <p className="mt-2 text-[15px]">
                 {priorities.budgetMin === Math.round(priorities.budgetMax * 0.7)
-                  ? tr("upTo", { max: formatPrice(priorities.budgetMax) })
-                  : `${formatPrice(priorities.budgetMin)} – ${formatPrice(priorities.budgetMax)}`}
+                  ? tr("upTo", { max: money(priorities.budgetMax) })
+                  : tenure === "rent"
+                    ? tr("perMonth", { price: `${formatPrice(priorities.budgetMin)} – ${formatPrice(priorities.budgetMax)}` })
+                    : `${formatPrice(priorities.budgetMin)} – ${formatPrice(priorities.budgetMax)}`}
               </p>
             </div>
             <div className="rounded-2xl bg-secondary p-5">
               <p className="text-xs font-semibold uppercase text-muted-foreground">{tr("cat.commute")}</p>
-              <p className="mt-2 text-[15px]">{tr("commuteValue", { minutes: priorities.commuteMaxMinutes, mode: ta(`mode_${priorities.commuteMode}`) })}</p>
+              <p className="mt-2 text-[15px]">
+                {report.commuteKnown
+                  ? tr("commuteValue", { minutes: priorities.commuteMaxMinutes, mode: ta(`mode_${priorities.commuteMode}`) })
+                  : tr("commuteNoWorkplace")}
+              </p>
             </div>
             <div className="rounded-2xl bg-secondary p-5">
               <p className="text-xs font-semibold uppercase text-muted-foreground">{tr("cat.space")}</p>
@@ -602,26 +697,26 @@ export function DecisionReport() {
             ))}
           </div>
 
-          {report.conflicts.length > 0 && (
+          {conflicts.length > 0 && (
             <>
               <h3 className="mt-14 text-xs font-semibold uppercase tracking-[0.12em] text-muted-foreground">{tr("tradeoffsEyebrow")}</h3>
               <p className="mt-2 text-2xl font-semibold tracking-tight">{tr("tradeoffsHeading")}</p>
               <div className="mt-5 space-y-3">
-                {report.conflicts.map((conflict, index) => (
+                {conflicts.map(({ conflict, text }, index) => (
                   <details key={conflict.id} open={index === 0} className="rounded-2xl border border-border px-6 py-5">
                     <summary className="flex cursor-pointer list-none flex-wrap items-center justify-between gap-3 [&::-webkit-details-marker]:hidden">
-                      <span className="text-[17px] font-semibold">{conflict.title}</span>
+                      <span className="text-[17px] font-semibold">{text.title}</span>
                       <span className={cn("text-xs font-semibold", conflict.severity === "high" ? "text-warning" : "text-muted-foreground")}>
                         {tr(`severity.${conflict.severity}`)}
                       </span>
                     </summary>
-                    <p className="mt-3 max-w-3xl text-[15px] leading-relaxed text-muted-foreground">{conflict.description}</p>
+                    <p className="mt-3 max-w-3xl text-[15px] leading-relaxed text-muted-foreground">{text.description}</p>
                     <div className="mt-4 grid gap-3 [grid-template-columns:repeat(auto-fit,minmax(240px,1fr))]">
-                      {conflict.options.map((option) => (
+                      {text.options.map((option) => (
                         <div key={option.label} className="rounded-xl bg-secondary p-4">
                           <p className="text-[15px] font-semibold">{option.label}</p>
                           <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">{option.description}</p>
-                          <p className="mt-2 text-sm leading-relaxed">{option.longTermConsequence}</p>
+                          <p className="mt-2 text-sm leading-relaxed">{option.consequence}</p>
                         </div>
                       ))}
                     </div>
@@ -634,9 +729,9 @@ export function DecisionReport() {
           <div className="mt-10 grid gap-4 [grid-template-columns:repeat(auto-fit,minmax(280px,1fr))]">
             <div className="rounded-2xl border border-border p-6">
               <p className="text-xs font-semibold uppercase tracking-[0.08em] text-success">{tr("appreciate")}</p>
-              {report.likelyToAppreciate.length > 0 ? (
+              {appreciate.length > 0 ? (
                 <ul className="mt-3 list-disc space-y-1.5 pl-5 text-[15px] leading-snug">
-                  {report.likelyToAppreciate.map((item) => <li key={item}>{item}</li>)}
+                  {appreciate.map((item) => <li key={item}>{item}</li>)}
                 </ul>
               ) : (
                 <p className="mt-3 text-sm text-muted-foreground">{tr("appreciateEmpty")}</p>
@@ -644,9 +739,9 @@ export function DecisionReport() {
             </div>
             <div className="rounded-2xl border border-border p-6">
               <p className="text-xs font-semibold uppercase tracking-[0.08em] text-warning">{tr("regret")}</p>
-              {report.likelyToRegret.length > 0 || report.compromises.length > 0 ? (
+              {regret.length > 0 ? (
                 <ul className="mt-3 list-disc space-y-1.5 pl-5 text-[15px] leading-snug">
-                  {[...report.likelyToRegret, ...report.compromises].map((item) => <li key={item}>{item}</li>)}
+                  {regret.map((item) => <li key={item}>{item}</li>)}
                 </ul>
               ) : (
                 <p className="mt-3 text-sm text-muted-foreground">{tr("regretEmpty")}</p>
@@ -684,11 +779,11 @@ export function DecisionReport() {
           </div>
 
           <aside className="flex flex-[1_1_300px] flex-col gap-4">
-            {report.openQuestions.length > 0 && (
+            {openQuestions.length > 0 && (
               <div className="rounded-3xl border border-border p-6">
                 <h3 className="text-xs font-semibold uppercase tracking-[0.08em] text-muted-foreground">{tr("openQuestions")}</h3>
                 <ul className="mt-3 list-disc space-y-1.5 pl-5 text-[15px] leading-snug">
-                  {report.openQuestions.map((item) => <li key={item}>{item}</li>)}
+                  {openQuestions.map((item) => <li key={item}>{item}</li>)}
                 </ul>
               </div>
             )}

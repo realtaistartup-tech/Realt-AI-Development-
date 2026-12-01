@@ -123,12 +123,24 @@ export function MySearchesList() {
             <CardHeader className="flex-row items-start justify-between gap-4 space-y-0">
               <div>
                 <CardTitle className="text-base">
-                  {formatPrice(search.priorities.budgetMin)} –{" "}
-                  {formatPrice(search.priorities.budgetMax)}
+                  {t(`intent.${search.priorities.housingIntent ?? "any"}`)}
                 </CardTitle>
                 <CardDescription>
+                  {t("itemDetails", {
+                    budget:
+                      search.priorities.budgetMin > 0
+                        ? `${formatPrice(search.priorities.budgetMin)} – ${formatPrice(search.priorities.budgetMax)}`
+                        : t("upTo", { max: formatPrice(search.priorities.budgetMax) }),
+                    bedrooms: search.priorities.minBedrooms,
+                  })}
+                </CardDescription>
+                <CardDescription>
                   {t("savedOn", {
-                    date: new Date(search.createdAt).toLocaleDateString(locale),
+                    date: new Date(search.createdAt).toLocaleDateString(locale === "en" ? "en-GB" : locale, {
+                      year: "numeric",
+                      month: "long",
+                      day: "numeric",
+                    }),
                   })}
                 </CardDescription>
               </div>

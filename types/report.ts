@@ -33,8 +33,15 @@ export interface LongTermConsequenceGroup {
  * separately from that data, so the report can't drift from the reasoning
  * behind it. See services/report/decision-report.ts for how it's built.
  */
+/** Why the report has no homes to show, so it can say the real reason. */
+export type EmptyReason = "noneInArea" | "noneForRent" | "noneForSale" | "allExcluded";
+
 export interface DecisionReport {
   generatedAt: string;
+  /** Set when topMatches is empty. */
+  emptyReason?: EmptyReason;
+  /** False when the person named no workplace: commute times then mean nothing and are left out. */
+  commuteKnown: boolean;
   priorities: UserPriorities;
   confidence: PriorityConfidence;
   /** 0-100: the share of essential fields (budget/commute/space/weights)

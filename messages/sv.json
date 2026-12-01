@@ -20,7 +20,8 @@
     "contactHeading": "Kontakt",
     "followHeading": "Följ oss",
     "instagram": "Instagram",
-    "tiktok": "TikTok"
+    "tiktok": "TikTok",
+    "legalNav": "Juridiska länkar"
   },
   "theme": {
     "light": "ljust",
@@ -52,7 +53,7 @@
     "about": {
       "heading": "Om oss",
       "p1": "Realt AI är ett AI-drivet bostadsintelligensbolag som skapats för att förändra hur människor upptäcker, utvärderar och väljer sitt nästa hem.",
-      "p2": "Från början skapat för att hjälpa studenter och unga vuxna att hitta bostäder som passar deras ekonomi, utbildning och livsstil insåg vi att de här utmaningarna finns på hela bostadsmarknaden.",
+      "p2": "Realt AI skapades först för att hjälpa studenter och unga vuxna att hitta bostäder som passar deras ekonomi, utbildning och livsstil. Sedan insåg vi att samma utmaningar finns på hela bostadsmarknaden.",
       "p3": "Vår plattform använder AI för att förstå individuella behov, analysera bostadsmöjligheter och koppla ihop människor med relevanta bostadsaktörer, bland annat mäklarbyråer, fastighetsbolag och bostadsplattformar.",
       "p4": "Vi är en gratis B2B2C Agentic SaaS (Software as a Service). Vår tjänst är och förblir 100 % gratis för användarna. Vi tjänar pengar genom affärspartnerskap och företag som vill ha relevant synlighet, aldrig genom att ta betalt av människor för att hitta ett hem.",
       "p5": "Vår vision är global: att göra smartare bostadsbeslut tillgängliga för alla, överallt.",
@@ -85,7 +86,7 @@
       "steps": {
         "describe": {
           "title": "Förstår dig med vanliga ord",
-          "description": "Skriv som du pratar. Realt AI läser av budget, pendling, yta, livsstil och dealbreakers i dina egna ord och gör om dem till en strukturerad profil."
+          "description": "Skriv som du pratar. Realt AI läser av budget, pendling, yta, livsstil och det som är ett absolut nej i dina egna ord och gör om det till en strukturerad profil."
         },
         "weights": {
           "title": "Lär sig vad som väger tyngst",
@@ -209,8 +210,8 @@
         "description": "Relevanta bostäder kommer från mäklarbyråer, fastighetsbolag och bostadsplattformar."
       },
       "s8": {
-        "title": "Öppna dina tre bästa träffar",
-        "description": "Gå in i fönstret med dina alternativ och vidare till annonssidan, där du hittar hyresvärdar, mäklare och andra bostadsaktörer."
+        "title": "Öppna dina bästa träffar",
+        "description": "Se dina bästa alternativ i beslutsrapporten och gå vidare till annonsen, där du hittar mäklare, hyresvärdar och andra bostadsaktörer."
       }
     },
     "finalCta": {
@@ -399,7 +400,8 @@
         "landlordCta": "Till hyresvärdens annons",
         "rentalSiteCta": "Till annonsen på hyressidan",
         "comingSoon": "Länken visas när riktiga annonser kopplas in.",
-        "toNamed": "Till {name}s annons"
+        "toNamed": "Till {name}s annons",
+        "yourListing": "Ert objekt"
       },
       "map": "Karta",
       "mapLabel": "Karta: {place}",
@@ -461,7 +463,7 @@
       "f": {
         "budgetOk": "Pris {price}, inom din budget",
         "budgetOver": "Pris {price} – över ditt max på {max}",
-        "budgetUnder": "Priset {price} är under din budget – kolla att det inte beror på sämre skick",
+        "budgetUnder": "Pris {price}, under din budget",
         "commuteOk": "{minutes} min {mode}, inom din gräns på {max} min",
         "commuteOver": "{minutes} min {mode} – över din gräns på {max} min",
         "commuteUnknown": "Pendlingstiden är inte känd än",
@@ -473,7 +475,8 @@
         "schoolsOk": "Bra skolor i närheten: {rating}/10",
         "schoolsLow": "Skolorna i närheten har betyget {rating}/10",
         "lifestyleOk": "Passar dina livsstilsönskemål",
-        "lifestyleLow": "Passar inte dina livsstilsönskemål"
+        "lifestyleLow": "Passar inte dina livsstilsönskemål",
+        "missingMustHave": "Saknar {item}, som du har som måste"
       },
       "contextBuy": "Köpa i {place}",
       "contextRent": "Hyra i {place}",
@@ -500,7 +503,8 @@
       "score": {
         "strong": "En stark match för det du berättat.",
         "partial": "En rimlig match, med verkliga avvägningar att se över.",
-        "weak": "Inget passar riktigt bra än. Fundera på att bredda sökningen."
+        "weak": "Inget passar riktigt bra än. Fundera på att bredda sökningen.",
+        "none": "Ingen bostad att poängsätta än."
       },
       "confidence": "Hur säker rapporten är",
       "confidenceText": {
@@ -561,7 +565,245 @@
       "askHeading": "Fråga Realt AI om rapporten",
       "askHint": "Till exempel: \"Vad händer om vi höjer budgeten lite?\"",
       "askCta": "Öppna chatten",
-      "disclaimer": "Realt AI är ett beslutsstöd, inte finansiell eller juridisk rådgivning. Bostäderna är exempel tills riktiga annonser kopplas in. Kontrollera viktiga uppgifter innan du bestämmer dig."
+      "disclaimer": "Realt AI är ett beslutsstöd, inte finansiell eller juridisk rådgivning. Bostäderna är exempel tills riktiga annonser kopplas in. Kontrollera viktiga uppgifter innan du bestämmer dig.",
+      "perMonth": "{price} i månaden",
+      "commuteNoWorkplace": "Ingen arbetsplats eller skola angiven, så pendling räknas inte med",
+      "question": {
+        "budget": "Vilket prisspann gäller egentligen? Rapporten använder ett standardvärde nu.",
+        "commute": "Hur lång pendling klarar du på riktigt, och hur tar du dig fram?",
+        "space": "Hur många sovrum och badrum behöver du egentligen?",
+        "weights": "Vad betyder mest av budget, pendling, yta, trygghet, skolor och livsstil? Inget är utpekat än.",
+        "conflict": "{title}: vad väger tyngst för dig?"
+      },
+      "frame": {
+        "appreciate": {
+          "budget": "Ekonomiskt andrum brukar betyda mer med tiden, inte mindre.",
+          "commute": "Kort pendling växer: tiden du sparar blir många timmar under ett år.",
+          "space": "Tillräckligt med plats känns sällan lyxigt efter några månader. Det blir det normala du inte vill vara utan.",
+          "safety": "Ett tryggt område är lätt att ta för givet, och det första du skulle sakna om du flyttade.",
+          "schools": "Bra skolor är ett beslut vars värde syns över år, inte veckor.",
+          "lifestyle": "Ett område som passar hur du lever märks varje dag, inte bara inflyttningsdagen."
+        },
+        "regret": {
+          "budget": "En snäv budget kan kännas okej först, men lämnar lite utrymme om livet ändras.",
+          "commute": "Lång pendling känns sällan bättre än första dagen, och den växer över åren.",
+          "space": "Trångboddhet märks mer med tiden, särskilt om hushållet växer.",
+          "safety": "Otrygghet är lätt att acceptera i flyttglädjen, men svårare att leva med när det nya har lagt sig.",
+          "schools": "Skolornas kvalitet är svår att ändra på när du väl har flyttat in, så var säker nu.",
+          "lifestyle": "Ett område som inte riktigt passar ditt liv är ett litet skav varje dag som växer mer än man tror."
+        }
+      },
+      "empty": {
+        "noneInArea": "Det finns inga bostäder i {place} i Realt AI än. Prova ett större område eller en annan ort.",
+        "noneForRent": "Det finns inga hyresbostäder som matchar i Realt AI än. Prova att söka på köp, eller kom tillbaka när fler hyresvärdar är anslutna.",
+        "noneForSale": "Det finns inga bostäder till salu som matchar än. Prova att söka på hyra.",
+        "allExcluded": "Ingen bostad klarar dina krav just nu, ofta på grund av budget eller ett nej-krav. Prova att ändra något av dem i chatten.",
+        "brokerNoListings": "Kontoret har inga bostäder inlagda i Realt AI än.",
+        "cta": "Ändra sökningen i chatten"
+      },
+      "conflict": {
+        "inverted-budget-range": {
+          "title": "Budgetspannet går inte ihop som det står nu",
+          "description": "Lägsta budgeten är högre än den högsta. Det är troligen ett skrivfel, inte ett verkligt önskemål.",
+          "o1": {
+            "label": "Rätta siffrorna",
+            "description": "Byt plats på eller rätta min och max så att spannet visar vad du faktiskt kan lägga.",
+            "consequence": "Tills det är rättat räknas alla poäng mot ett spann som inte finns, så rangordningen går inte att lita på."
+          }
+        },
+        "budget-vs-location": {
+          "title": "Budget mot läge",
+          "description": "Du vill både ha kort pendling och en strikt budget, och båda är viktiga. Bostäder nära jobb och kollektivtrafik kostar nästan alltid mer än lika stora bostäder längre ut. Det är ett av de tydligaste mönstren på den svenska bostadsmarknaden.",
+          "o1": {
+            "label": "Prioritera läget",
+            "description": "Behåll den korta pendlingen och låt budgeten töja sig för rätt bostad.",
+            "consequence": "Du får tillbaka tid varje dag så länge du bor där, men betalar mer eller får en mindre buffert."
+          },
+          "o2": {
+            "label": "Prioritera budgeten",
+            "description": "Håll fast vid budgeten och acceptera längre pendling eller ett mindre centralt område.",
+            "consequence": "Du behåller ekonomisk frihet, men pendlingstiden växer. Efter några år blir det veckor av ditt liv på resor."
+          },
+          "o3": {
+            "label": "Mötas på mitten",
+            "description": "Släpp pendlingsgränsen lite, till exempel från 15 till 30 minuter, i stället för att låsa någon av dem.",
+            "consequence": "Fler bostäder blir möjliga utan att du ger upp något helt, men bestäm vilken som betyder mest i vardagen."
+          }
+        },
+        "space-vs-budget-scale": {
+          "title": "Mycket plats mot budgeten",
+          "description": "Fyra sovrum eller fler är ett stort kliv i både pris och kvadratmeter, och du har satt både plats och budget som lika viktiga. Stora bostäder som också håller en strikt budget är undantag i de flesta svenska storstäder.",
+          "o1": {
+            "label": "Behåll antalet sovrum, släpp budgeten",
+            "description": "Behåll platskravet och se budgettaket som en startpunkt du kan töja.",
+            "consequence": "Du får plats nu, men en högre kostnad är ett långt åtagande som kan vara kvar efter att behovet är borta."
+          },
+          "o2": {
+            "label": "Behåll budgeten, släpp antalet sovrum",
+            "description": "Fundera på om tre sovrum med flexibel planlösning, till exempel ett arbetsrum, kan räcka i stället för fyra.",
+            "consequence": "Du håller budgeten i dag, men kan behöva flytta tidigare om platsen tar slut, och flyttar kostar."
+          }
+        },
+        "commute-vs-lifestyle-nature": {
+          "title": "Lugn och natur betyder oftast längre pendling",
+          "description": "Du vill bo nära natur och grönska, men också ha kort pendling. Bostäder med riktig grönska och lugn ligger oftast längre från de stora arbetsplatserna, så de två drar åt olika håll.",
+          "o1": {
+            "label": "Tillåt längre pendling",
+            "description": "Ge dig 10–15 minuter mer pendling för att nå områden med riktig natur.",
+            "consequence": "Lite längre pendling varje dag är en liten och förutsägbar kostnad för en miljö du lever i varje dag."
+          },
+          "o2": {
+            "label": "Leta efter grönska i stan",
+            "description": "Prioritera bostäder nära parker eller vatten i staden i stället för natur utanför stan.",
+            "consequence": "Pendlingen förblir kort, men känslan av lugn och rymd blir mindre än i en förort eller på landet."
+          }
+        },
+        "family-growth-vs-space": {
+          "title": "Planer på familj mot dagens platsbehov",
+          "description": "Du planerar för en växande familj, men antalet sovrum utgår från hushållet i dag. En bostad som passar nu kan kännas trång om några år.",
+          "o1": {
+            "label": "Köp för framtiden",
+            "description": "Höj minsta antalet sovrum med ett redan nu, även om det inte behövs än.",
+            "consequence": "Högre kostnad i dag, men du slipper flytta igen om några år."
+          },
+          "o2": {
+            "label": "Köp för i dag och flytta senare",
+            "description": "Behåll kravet och se det här som en bostad för en period.",
+            "consequence": "Lägre kostnad nu, men en ny flytt kostar också: mäklare, flytt och stök, den gången med barn."
+          }
+        },
+        "safety-vs-affordability": {
+          "title": "Trygghet mot budget",
+          "description": "Du har satt både trygghet och budget som avgörande, men en snäv budget leder ofta till områden med lägre trygghet. De två hänger ofta ihop.",
+          "o1": {
+            "label": "Skydda tryggheten",
+            "description": "Gör tryggheten till ett krav och låt budgeten ta skillnaden.",
+            "consequence": "Du betalar för lugn i vardagen i många år, men får mindre marginal till annat."
+          },
+          "o2": {
+            "label": "Leta i ett större område",
+            "description": "Titta längre från centrum, där trygghet och pris ofta är bättre än närmare in för samma pengar.",
+            "consequence": "Du kan få byta lite pendlingstid mot ett område som klarar båda. Testa innan du utgår från att det inte går."
+          }
+        },
+        "nature-vs-city-center": {
+          "title": "Natur och innerstad är svåra att få på samma gång",
+          "description": "Du har nämnt både natur och grönska och att bo centralt. Det är två olika miljöer, och en bostad levererar sällan båda fullt ut. Bestäm vilken som betyder mest.",
+          "o1": {
+            "label": "Välj natur",
+            "description": "Prioritera grönska och lugn, och acceptera att bo längre från centrum.",
+            "consequence": "Du får en lugnare vardag, men längre till stadens utbud och nöjesliv."
+          },
+          "o2": {
+            "label": "Välj innerstad",
+            "description": "Prioritera gångavstånd och stadsliv, och acceptera mindre grönska.",
+            "consequence": "Du får bekvämlighet och liv i vardagen, men naturen kräver en aktiv insats i stället för att finnas runt hörnet."
+          },
+          "o3": {
+            "label": "Leta efter en mellanväg",
+            "description": "Titta på områden kända för parker eller vatten men som ändå ligger centralt.",
+            "consequence": "Färre bostäder passar, eftersom kombinationen är ovanligare och ofta dyrare."
+          }
+        },
+        "nightlife-vs-noise-sensitivity": {
+          "title": "Nöjesliv och tystnad drar åt olika håll",
+          "description": "Du vill bo nära nöjesliv men har också sagt att lugn och tystnad är viktigt. Områden med riktigt nöjesliv är nästan alltid bullrigare, särskilt kvällar och helger när du troligen är hemma.",
+          "o1": {
+            "label": "Prioritera nöjeslivet",
+            "description": "Acceptera lite ljud som priset för att ha barer och restauranger nära.",
+            "consequence": "Det spelar mindre roll om du är ute ofta, men kan börja störa om vanorna ändras."
+          },
+          "o2": {
+            "label": "Prioritera lugnet",
+            "description": "Bo en bit från nöjeskvarteren i stället för mitt i: nära nog att gå, långt nog att sova.",
+            "consequence": "Du tappar lite spontanitet, men det är oftast den hållbaraste kompromissen."
+          }
+        },
+        "wfh-vs-layout": {
+          "title": "Hemmajobb mot platsbehovet",
+          "description": "Du jobbar hemifrån, men antalet sovrum lämnar inget självklart rum för en arbetsplats. Att jobba i sovrummet eller vardagsrummet länge är en vanlig orsak till ånger.",
+          "o1": {
+            "label": "Lägg till ett rum",
+            "description": "Höj minsta antalet sovrum med ett för ett eget kontor, även ett litet.",
+            "consequence": "Högre kostnad nu, men en riktig gräns mellan jobb och fritid hemma. Det betyder mer efter några månader än under sökandet."
+          },
+          "o2": {
+            "label": "Planera för en flexibel yta",
+            "description": "Leta efter ett större vardagsrum eller en nisch där ett skrivbord får plats.",
+            "consequence": "Lägre kostnad, men var ärlig med om du kan koncentrera dig och koppla av i samma rum."
+          }
+        },
+        "pets-vs-rental-restrictions": {
+          "title": "Husdjur kan begränsa urvalet",
+          "description": "Du har husdjur. Många hus begränsar eller förbjuder djur, särskilt hyresrätter men även en del bostadsrättsföreningar. Det syns inte alltid i annonsen, så fråga hellre än att utgå från det.",
+          "o1": {
+            "label": "Kolla reglerna för djur tidigt",
+            "description": "Fråga direkt om regler för djur, i föreningens stadgar eller hos hyresvärden, innan du fastnar för en bostad.",
+            "consequence": "Lite förarbete sparar dig från en mycket större besvikelse om du blir nekad efteråt."
+          },
+          "o2": {
+            "label": "Gör djurvänligt till ett måste",
+            "description": "Lägg till det bland dina måsten om du inte redan har gjort det.",
+            "consequence": "Det blir en synlig del av matchningen i stället för något du upptäcker sent."
+          }
+        },
+        "future-plans-vs-budget": {
+          "title": "Framtidsplaner mot dagens budget",
+          "description": "Dina planer, som fler barn eller att bo kvar länge, brukar betyda större behov längre fram, samtidigt som budgeten är snäv i dag. Att köpa precis vid budgetgränsen lämnar lite utrymme om planerna blir av.",
+          "o1": {
+            "label": "Bygg in en buffert",
+            "description": "Lämna marginal mellan högsta budget och vad du faktiskt kan låna eller vill lägga.",
+            "consequence": "Du får färre bostäder att välja på i dag, men blir inte pressad om livet ändras som planerat."
+          },
+          "o2": {
+            "label": "Räkna med att flytta igen",
+            "description": "Optimera för dagens budget och se bostaden som ett steg på vägen.",
+            "consequence": "Lägre risk nu, men en ny flytt har riktiga kostnader. Ett bra val bara om du räknar med det från början."
+          }
+        },
+        "ownership-vs-flexibility": {
+          "title": "Du vill både ha långsiktig stabilitet och flexibilitet",
+          "description": "Du har nämnt både ett långsiktigt hem och flexibilitet eller ett kortare boende. Det pekar oftast mot helt olika bostäder, köpa eller hyra, långt eller kort kontrakt, och är värt att reda ut först.",
+          "o1": {
+            "label": "Bestäm den verkliga tidshorisonten",
+            "description": "Avgör ärligt om nästa flytt är om 1–2 år eller helt öppen. Svaret ändrar vad som är värt att satsa på.",
+            "consequence": "Att köpa med kort horisont riskerar att kostnaderna äter upp vinsten, och att hyra länge när du har landat betyder att du betalar för flexibilitet du inte använder."
+          },
+          "o2": {
+            "label": "Hyr nu, köp senare",
+            "description": "Se det som två beslut i följd i stället för en bostad som måste klara båda.",
+            "consequence": "Du behåller flexibiliteten medan planerna tar form, men bygger inget eget kapital under tiden."
+          }
+        },
+        "parking-vs-central-location": {
+          "title": "Parkering mot centralt läge",
+          "description": "Du vill ha parkering och samtidigt kort, central pendling. Egen parkering är ovanlig och ofta dyr i centrala områden, så kraven konkurrerar om samma få platser.",
+          "o1": {
+            "label": "Behåll parkeringen, släpp pendlingen",
+            "description": "Tillåt lite längre pendling mot en säker och billigare parkering.",
+            "consequence": "Mer förutsägbara bilkostnader, mot några extra minuter varje dag."
+          },
+          "o2": {
+            "label": "Behåll läget, åk kollektivt",
+            "description": "Fundera på om du behöver bil när du bor så centralt. Kollektivtrafiken kan lösa det mesta.",
+            "consequence": "Du kan spara mycket på parkering, försäkring och kanske själva bilen, men bara om ditt resande faktiskt passar."
+          }
+        },
+        "accessibility-vs-older-buildings": {
+          "title": "Tillgänglighet mot äldre hus med karaktär",
+          "description": "Du behöver tillgänglighet och gillar samtidigt äldre hus med karaktär. Äldre hus, särskilt i innerstäder, saknar oftare hiss, trappfri entré och annat som nybyggen måste ha.",
+          "o1": {
+            "label": "Prioritera tillgängligheten",
+            "description": "Gör tillgänglighet till ett krav och titta på välbyggda nyare hus.",
+            "consequence": "Du tappar lite karaktär, men vardagen fungerar varje dag, och charmen märker du mindre med tiden."
+          },
+          "o2": {
+            "label": "Leta efter renoverade undantag",
+            "description": "En del äldre hus har fått hiss eller trappfri entré. De finns men är ovanligare, så fråga särskilt.",
+            "consequence": "Båda önskemålen kan uppfyllas om du hittar ett sådant hus, men urvalet blir mycket mindre."
+          }
+        }
+      }
     },
     "header": {
       "eyebrow": "Realt-beslutsrapport",
@@ -647,7 +889,7 @@
   "account": {
     "signIn": "Logga in",
     "signOut": "Logga ut",
-    "mySearches": "Mina sökningar",
+    "mySearches": "Sparade sökningar",
     "signedInAs": "Inloggad som {email}",
     "dialog": {
       "title": "Logga in",
@@ -710,10 +952,10 @@
     "error": "Det gick inte att spara sökningen. Försök igen."
   },
   "mySearches": {
-    "metaTitle": "Mina sökningar",
+    "metaTitle": "Sparade sökningar",
     "metaDescription": "Sparade sökningar du kan återvända till när som helst.",
-    "heading": "Mina sökningar",
-    "subheading": "Sparade prioriteringar från tidigare sessioner. Fortsätt där du slutade.",
+    "heading": "Sparade sökningar",
+    "subheading": "Sökningar du har sparat från en beslutsrapport. Öppna en för att se matchningarna igen.",
     "savedOn": "Sparad {date}",
     "viewMatches": "Se matchningar",
     "delete": "Ta bort",
@@ -728,7 +970,14 @@
       "heading": "Logga in för att se dina sparade sökningar",
       "description": "Sparade sökningar är kopplade till ditt konto.",
       "cta": "Logga in"
-    }
+    },
+    "intent": {
+      "buy": "Köpa bostad",
+      "rent": "Hyra bostad",
+      "any": "Bostadssökning"
+    },
+    "itemDetails": "{budget} · minst {bedrooms} sovrum",
+    "upTo": "upp till {max}"
   },
   "legal": {
     "draftNotice": {
@@ -750,23 +999,27 @@
         {
           "heading": "Vilken information vi samlar in",
           "paragraphs": [
-            "Den fritextbeskrivning av dina bostadsprioriteringar som du skriver in i introduktionsflödet, samt de strukturerade prioriteringar som härleds från den (budget, pendling, antal sovrum och badrum, måsten, uteslutningar och livsstilspreferenser).",
-            "Ditt valda språk och temainställning.",
-            "Standardmässig teknisk data såsom din IP-adress, som endast används för att tillämpa hastighetsbegränsningar som skyddar tjänsten från missbruk. Detta lagras för närvarande endast i serverns minne under ett kort rullande tidsfönster och sparas inte permanent."
+            "Det du berättar för Realt AI i chatten: var du vill bo, om du vill hyra eller köpa, ditt hushåll, din budget och dina svar om vardag och önskemål, samt de strukturerade prioriteringar som tas fram ur dem (budget, pendling, sovrum och badrum, måsten, nej-krav och livsstil).",
+            "Adresser du själv väljer att lägga till, till exempel till jobbet, skolan, familj eller vänner, så att kartan kan visa vägen och restiden dit.",
+            "Om du skapar ett konto: din e-postadress och det namn du anger, samt sökningar du väljer att spara.",
+            "Om du går med i väntelistan: din e-postadress och ditt språk.",
+            "Ditt valda språk och tema.",
+            "Standardmässig teknisk data såsom din IP-adress, som bara används för att begränsa antalet förfrågningar och skydda tjänsten mot missbruk."
           ]
         },
         {
           "heading": "Hur vi använder din information",
           "paragraphs": [
-            "För att driva produktens kärnfunktion: att förstå dina prioriteringar och generera förklarbara bostadsmatchningar.",
-            "Om en AI-leverantör är konfigurerad kan den fritextbeskrivning du anger skickas till OpenAI, L.L.C. (en tredjeparts AI-leverantör baserad i USA) för att extrahera strukturerade prioriteringar ur den. Realt AI instruerar leverantören att inte använda API-indata för att träna sina modeller. Om ingen AI-leverantör är konfigurerad extraheras prioriteringarna helt på vår egen server, utan någon tredje part inblandad."
+            "För att driva tjänstens kärna: förstå dina prioriteringar, ta fram förklarbara bostadsmatchningar och visa området runt bostäderna på en karta.",
+            "Under utvecklingen kan det du skriver i chatten skickas till en AI-leverantör (för närvarande Google Gemini) för att tolka svaren. Utvecklingen använder bara testdata. Innan lanseringen byter vi till en betald tjänst där det du skriver inte används för att träna leverantörens modeller. Om ingen AI-leverantör är inkopplad tolkas svaren helt på vår egen server.",
+            "Kartan hämtar kartbilder och platsinformation från OpenFreeMap och OpenStreetMap. Adresser du lägger till skickas till OpenStreetMaps tjänst Nominatim för att hitta platsen, och vägberäkningar görs hos en öppen vägtjänst baserad på OpenStreetMap. Satellitbilder kommer från Esri."
           ]
         },
         {
           "heading": "Var din information lagras",
           "paragraphs": [
-            "I detta utvecklingsskede driver Realt AI ingen permanent databas. De prioriteringar du anger lagras endast i din webbläsares sessionslagring under ditt besök, och sparas inte på Realt AIs servrar längre än den tid som krävs för att behandla en enskild förfrågan.",
-            "Detta kommer att förändras när konto- och sparade sökningar-funktioner introduceras. Denna policy kommer att uppdateras, och tydligt hållas aktuell, innan någon sådan funktion lanseras."
+            "Chatthistoriken och dina svar sparas i din egen webbläsare. Konton, sparade sökningar och väntelistan sparas i vår databas hos Supabase (inom EU).",
+            "Mäklarkontor som använder Realt AI Work loggar in med en tillgångskod. Koden sparas bara i hashad form, och kontorets chattar sparas i webbläsaren på kontoret."
           ]
         },
         {
@@ -890,7 +1143,7 @@
     "emptyHeading": "Vilken bostad letar du efter?",
     "newChat": "Ny sökning",
     "newChatTitle": "Ny sökning",
-    "history": "Dina sökningar",
+    "history": "Tidigare chattar",
     "noHistory": "Dina sökningar visas här.",
     "deleteChat": "Ta bort",
     "showMenu": "Öppna sidomenyn",
@@ -919,7 +1172,7 @@
     "tenureAckRentArea": "Uppfattat, du vill hyra i {city}, området {area}. Jag ställer in sökningen där.",
     "tenureAckBuyArea": "Uppfattat, du vill köpa i {city}, området {area}. Jag ställer in sökningen där.",
     "firstQuestion": "Var vill du bo? Berätta område och stad.",
-    "placeholderLocation": "Plats och stad, t.ex. Södermalm, Stockholm",
+    "placeholderLocation": "t.ex. Södermalm, Stockholm",
     "placeholderTenure": "Hyra eller köpa?",
     "askTenure": "Bra. Vill du hyra eller köpa?",
     "askTenureAgain": "Välj hyra eller köpa.",
@@ -1209,7 +1462,7 @@
     "profile_stayLength": "Bo kvar",
     "profile_monthly": "Månadskostnad",
     "checklistTitle": "Innan du bestämmer dig",
-    "checklistIntro": "Sådant som är värt att kolla för varje bostad du funderar på på allvar. Jag hjälper dig med det för varje träff.",
+    "checklistIntro": "Sådant som är värt att kolla för varje bostad du funderar seriöst på. Jag hjälper dig med det för varje träff.",
     "checkBuy1": "Bostadsrätt: läs föreningens årsredovisning och kolla skulden per kvadratmeter.",
     "checkBuy2": "Fråga om planerade avgiftshöjningar, underhållsplanen och när stambytet gjordes.",
     "checkBuy3": "Hus: gör en oberoende besiktning (fukt, tak, avlopp, el).",
@@ -1255,10 +1508,6 @@
     "placeholderScope": "Bara det här området, eller närliggande också?",
     "placeholderHousehold": "t.ex. jag och min flickvän",
     "placeholderRooms": "Dela eller separata rum?",
-    "brokerGreeting": "Välkommen till {office}",
-    "brokerStartLine": "Vi letar bland era bostäder till salu i {city} med omnejd.",
-    "brokerFirstQuestion": "Vem ska bo i bostaden? Beskriv kunden och hushållet.",
-    "brokerSignOut": "Logga ut mäklarkontoret",
     "brokerLogin": {
       "eyebrow": "Realt AI Work",
       "title": "Logga in ditt mäklarkontor",
@@ -1366,7 +1615,59 @@
             "question": "Vilket av det här betyder mest för kunden? Välj upp till två."
           }
         }
-      }
+      },
+      "placeholder": "Skriv kundens svar…"
+    },
+    "brokerGreeting1": "Välkommen till {office}",
+    "brokerGreeting2": "Redo för nästa kund?",
+    "brokerGreeting3": "Ny kund på kontoret?",
+    "brokerGreeting4": "Vem hjälper ni i dag?",
+    "brokerGreeting5": "Dags att hitta rätt hem åt en kund",
+    "brokerGreeting6": "Hej, {office}",
+    "brokerStartLine1": "Vi letar bland era bostäder till salu i {city} med omnejd.",
+    "brokerStartLine2": "Berätta om kunden, så matchar jag mot era objekt i {city}.",
+    "brokerStartLine3": "Några frågor om kunden, sedan visar jag vilka av era bostäder som passar bäst.",
+    "brokerStartLine4": "Tillsammans tar vi fram ett beslutsunderlag som kunden kan ta med sig hem.",
+    "brokerStartLine5": "Jag ställer frågorna, ni och kunden svarar. Resten sköter jag.",
+    "brokerStartLine6": "Ju mer ni berättar om kunden, desto träffsäkrare blir matchningen.",
+    "brokerFirstQuestion1": "Vem ska bo i bostaden? Beskriv kunden och hushållet.",
+    "brokerFirstQuestion2": "Vi börjar med hushållet: vilka ska bo där?",
+    "brokerFirstQuestion3": "Vem är kunden, och vilka flyttar med?",
+    "brokerFirstQuestion4": "Vilka ska bo i bostaden, och hur många är de?",
+    "brokerMenu": {
+      "menuLabel": "Kontorsmeny",
+      "language": "Språk",
+      "theme": "Tema",
+      "themeLight": "Ljust",
+      "themeDark": "Mörkt",
+      "themeSystem": "Samma som enheten",
+      "signOut": "Logga ut kontoret",
+      "settings": "Inställningar",
+      "settingsDescription": "Gäller chatten på det här kontoret.",
+      "office": "Mäklarkontor",
+      "languageHint": "Byt till engelska om kunden hellre pratar engelska. Hela chatten och AI:n byter språk direkt."
+    },
+    "tags": {
+      "quiet": "Lugnt",
+      "walkable": "Gångavstånd till det mesta",
+      "family-friendly": "Familjevänligt",
+      "urban": "Stadsliv",
+      "suburban": "Förort",
+      "nightlife": "Nöjesliv",
+      "near-parks": "Nära parker",
+      "city-center": "Centralt",
+      "nature": "Nära natur",
+      "pets": "Husdjur",
+      "home-office": "Hemmakontor",
+      "accessible": "Tillgängligt",
+      "historic-character": "Äldre hus med karaktär",
+      "flexible-tenure": "Flexibelt boende",
+      "long-term-ownership": "Långsiktigt boende",
+      "family-growth-planned": "Planerar familj",
+      "parking": "Parkering",
+      "balcony": "Balkong",
+      "elevator": "Hiss",
+      "garden": "Trädgård"
     }
   },
   "accountMenu": {
@@ -1376,7 +1677,7 @@
     "signInDescription": "Logga in för att spara sökningar och fortsätta där du slutade.",
     "profile": "Profil",
     "settings": "Inställningar",
-    "mySearches": "Mina sökningar",
+    "mySearches": "Sparade sökningar",
     "signOut": "Logga ut"
   },
   "settings": {
@@ -1471,5 +1772,11 @@
     "deleteLabel": "Ta bort {name}",
     "confirmDelete": "Ja, ta bort",
     "cancel": "Avbryt"
+  },
+  "notFound": {
+    "title": "Sidan finns inte",
+    "text": "Länken kan vara fel, eller så har sidan flyttats.",
+    "home": "Till startsidan",
+    "search": "Hitta mitt nästa hem"
   }
 }

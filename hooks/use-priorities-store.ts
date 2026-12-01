@@ -65,6 +65,8 @@ export interface ReportContext {
   /** Lifestyle answers keyed by question (see features/assistant), in the person's own words. */
   profile?: Record<string, string>;
   householdSize?: number | null;
+  /** How far from the place to look: only there, nearby areas too, or wider. */
+  scope?: "only" | "nearby" | "wider";
   /** "broker" = Realt AI Work: the report only shows the signed-in agency's listings. */
   audience?: "seeker" | "broker";
 }

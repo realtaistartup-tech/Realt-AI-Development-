@@ -4,8 +4,6 @@ import { useEffect, useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import {
   ArrowRight,
-  Building2,
-  LogOut,
   MessageSquare,
   MoreHorizontal,
   PanelLeftClose,
@@ -22,6 +20,8 @@ import en from "@/messages/en.json";
 import { useAccount } from "@/components/account-provider";
 import { Logo } from "@/components/logo";
 import { LogoMark } from "@/components/logo-mark";
+import { BrokerOfficeMenu } from "@/features/broker/broker-office-menu";
+import { WorkLockup } from "./work-intro";
 import { AssistantAuthGate } from "@/features/assistant/auth-gate";
 import { ComposerMenu, type ChatAudience } from "@/features/assistant/composer-menu";
 import { SidebarAccountMenu } from "@/features/assistant/sidebar-account-menu";
@@ -96,7 +96,8 @@ function placeOf(raw: string): { place: string; city: string; area: string; hasA
   }
   const area = strip(areaPart);
   const city = strip(cityPart);
-  return { place: `${city}, ${area}`, city, area, hasArea: true };
+  // Most specific first, the way people write it: "Vasastan, Stockholm".
+  return { place: `${area}, ${city}`, city, area, hasArea: true };
 }
 
 function placeFor(chat: { location?: string; primaryPlace?: string }) {
@@ -488,6 +489,7 @@ function prettyTag(tag: string): string {
   return tag.replace(/-/g, " ");
 }
 
+
 function Chip({ children }: { children: React.ReactNode }) {
   return (
     <span className="inline-flex items-center rounded-full border border-border px-3 py-1 text-sm">
@@ -526,6 +528,12 @@ export function AssistantChat({
     isBroker && taBase.has(`broker.ob.${key}` as never)
       ? taBase(`broker.ob.${key}` as never, params as never)
       : tOnboarding(key as never, params as never)) as unknown as typeof tOnboarding;
+
+  /** Lifestyle tags and must-haves come from the AI in English ("city-center"); show them in the reader's language. */
+  function tagText(tag: string): string {
+    const key = `tags.${tag.trim().toLowerCase().replace(/\s+/g, "-")}`;
+    return taBase.has(key as never) ? taBase(key as never) : prettyTag(tag);
+  }
 
   /** Agencies skip "where" and "rent or buy": the town is theirs and they only sell homes. */
   function freshChat(): Chat {
@@ -1324,8 +1332,9 @@ export function AssistantChat({
   }
 
   /** Stable pick per chat so the greeting does not flicker on re-render. */
-  function pick(count: number): number {
-    const seed = `${active?.id ?? ""}`;
+  /** A stable "random" 1..count per chat; `salt` lets texts in the same chat vary independently. */
+  function pick(count: number, salt = ""): number {
+    const seed = `${active?.id ?? ""}${salt}`;
     let h = 0;
     for (let i = 0; i < seed.length; i++) h = (h * 31 + seed.charCodeAt(i)) >>> 0;
     return (h % count) + 1;
@@ -1416,6 +1425,7 @@ export function AssistantChat({
     saveReportContext({
       tenure: active.tenure,
       place: active.location ? placeFor(active).place : undefined,
+      scope: active.scope,
       profile: active.profile,
       householdSize: active.householdSize ?? null,
       audience,
@@ -1661,7 +1671,7 @@ export function AssistantChat({
       >
         <div className="flex items-center justify-between px-4 py-4">
           <Link href="/" aria-label={ta("backToSite")} className="flex items-center">
-            <Logo className="h-4" />
+            {isBroker ? <WorkLockup /> : <Logo className="h-4" />}
           </Link>
           <Button variant="ghost" size="icon" aria-label={ta("hideMenu")} title={ta("hideMenu")} onClick={() => setSidebarOpen(false)}>
             <PanelLeftClose className="h-5 w-5" aria-hidden="true" />
@@ -1693,26 +1703,7 @@ export function AssistantChat({
 
         <div className="border-t border-border p-2">
           {isBroker && office ? (
-            <div className="flex items-center gap-3 rounded-xl px-2 py-2">
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-muted">
-                <Building2 className="h-4 w-4" aria-hidden="true" />
-              </span>
-              <span className="min-w-0 flex-1">
-                <span className="block truncate text-sm font-medium">{office.name}</span>
-                <span className="block truncate text-xs text-muted-foreground">{office.city}</span>
-              </span>
-              {onSignOut && (
-                <button
-                  type="button"
-                  onClick={onSignOut}
-                  aria-label={ta("brokerSignOut")}
-                  title={ta("brokerSignOut")}
-                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                >
-                  <LogOut className="h-4 w-4" aria-hidden="true" />
-                </button>
-              )}
-            </div>
+            <BrokerOfficeMenu office={office} onSignOut={onSignOut} />
           ) : (
             <SidebarAccountMenu />
           )}
@@ -1739,15 +1730,17 @@ export function AssistantChat({
               <div className="space-y-2 text-center">
                 <h2 className="text-3xl font-semibold tracking-tight">
                   {isBroker && office
-                    ? ta("brokerGreeting", { office: office.name })
+                    ? ta(`brokerGreeting${pick(6, "g")}` as Parameters<typeof ta>[0], { office: office.name })
                     : timeGreeting(demoMode ? undefined : (account?.displayName ?? account?.firstName ?? undefined))}
                 </h2>
                 <p className="text-muted-foreground">
                   {isBroker && office
-                    ? ta("brokerStartLine", { city: office.city })
+                    ? ta(`brokerStartLine${pick(6, "l")}` as Parameters<typeof ta>[0], { city: office.city })
                     : ta(`startLine${pick(8)}` as Parameters<typeof ta>[0])}
                 </p>
-                <p className="text-lg font-medium">{ta(isBroker ? "brokerFirstQuestion" : "firstQuestion")}</p>
+                <p className="text-lg font-medium">
+                  {isBroker ? ta(`brokerFirstQuestion${pick(4, "q")}` as Parameters<typeof ta>[0]) : ta("firstQuestion")}
+                </p>
               </div>
               {composer}
               {error && (
@@ -1937,14 +1930,14 @@ export function AssistantChat({
                           <Chip>{t("summary.topPrioritiesBalanced")}</Chip>
                         )}
                         {priorities.mustHaves.map((item) => (
-                          <Chip key={`must-${item}`}>{prettyTag(item)}</Chip>
+                          <Chip key={`must-${item}`}>{tagText(item)}</Chip>
                         ))}
                         {priorities.lifestyleTags.map((item) => (
-                          <Chip key={`life-${item}`}>{prettyTag(item)}</Chip>
+                          <Chip key={`life-${item}`}>{tagText(item)}</Chip>
                         ))}
                         {priorities.dealBreakers.map((item) => (
                           <Chip key={`deal-${item}`}>
-                            {t("summary.dealBreakers")}: {prettyTag(item)}
+                            {t("summary.dealBreakers")}: {tagText(item)}
                           </Chip>
                         ))}
                       </div>

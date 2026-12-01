@@ -1,9 +1,10 @@
-import { rankProperties } from "@/services/matching/score-engine";
+import { rankProperties, type ScoreOptions } from "@/services/matching/score-engine";
 import { detectPriorityConflicts } from "@/services/matching/conflict-detection";
 import { getImportance } from "@/services/matching/priority-helpers";
 import type {
   ConfidenceTier,
   DecisionReport,
+  EmptyReason,
   LongTermConsequenceGroup,
   MatchResult,
   PriorityCategory,
@@ -155,9 +156,20 @@ export function buildDecisionReport(
   priorities: UserPriorities,
   confidence: PriorityConfidence,
   properties: Property[],
+  options: ScoreOptions & { noneInArea?: boolean } = {},
 ): DecisionReport {
-  const ranked = rankProperties(properties, priorities);
+  const ranked = rankProperties(properties, priorities, options);
   const nonExcluded = ranked.filter((result) => !result.excluded);
+  let emptyReason: EmptyReason | undefined;
+  if (nonExcluded.length === 0) {
+    const wrongType = (result: MatchResult) =>
+      result.property.listingType !== undefined &&
+      priorities.housingIntent !== undefined &&
+      result.property.listingType !== priorities.housingIntent;
+    if (options.noneInArea || ranked.length === 0) emptyReason = "noneInArea";
+    else if (ranked.every(wrongType)) emptyReason = priorities.housingIntent === "rent" ? "noneForRent" : "noneForSale";
+    else emptyReason = "allExcluded";
+  }
   const bestMatch = nonExcluded[0];
   const conflicts = detectPriorityConflicts(priorities);
 
@@ -166,6 +178,8 @@ export function buildDecisionReport(
 
   return {
     generatedAt: new Date().toISOString(),
+    emptyReason,
+    commuteKnown: options.commuteKnown !== false,
     priorities,
     confidence,
     confidenceScore,

@@ -62,7 +62,15 @@ export interface NearbyCategory {
    * kind of place (gyms are missing from them entirely).
    */
   osmTag?: [key: string, value: string];
+  /** Places whose name shows they are the wrong kind (an eye clinic tagged as a doctor). */
+  excludeNames?: RegExp;
 }
+
+/** Specialist clinics OpenStreetMap often tags as "doctors" but which are no vårdcentral. */
+const NOT_PRIMARY_CARE =
+  /ögon|\beye|vision|\btand|dental|dentist|\bhud(?!iksvall)|derma|plastik|kiropraktor|naprapat|fysio|sjukgymnast|psykolog|psykiatri|terapi|veterinär|djur|\bvet\b|estetisk|skönhet|laser|fertilitet|\blabb?\b/i;
+/** Units tagged as hospitals that are no emergency hospital for the public. */
+const NOT_GENERAL_HOSPITAL = /palliativ|hospice|rehab|psykiatri|vårdhem|äldreboende|veterinär|djursjukhus/i;
 
 const HOBBIES: NearbyCategory[] = [
   {
@@ -109,6 +117,7 @@ const EVERYDAY: NearbyCategory[] = [
     subclasses: ["doctors"],
     keywords: [],
     osmTag: ["amenity", "doctors"],
+    excludeNames: NOT_PRIMARY_CARE,
   },
   {
     id: "hospital",
@@ -118,6 +127,7 @@ const EVERYDAY: NearbyCategory[] = [
     subclasses: ["hospital"],
     keywords: [],
     osmTag: ["amenity", "hospital"],
+    excludeNames: NOT_GENERAL_HOSPITAL,
   },
   { id: "transit", group: "essential", icon: BusFront, classes: ["bus", "railway"], subclasses: [], keywords: [] },
   {
@@ -247,6 +257,7 @@ export function personalPlaces(profile: LifestyleProfile): PersonalPlace[] {
   return places;
 }
 
-export function matchesCategory(category: NearbyCategory, placeClass: string, placeSubclass: string): boolean {
+export function matchesCategory(category: NearbyCategory, placeClass: string, placeSubclass: string, name = ""): boolean {
+  if (category.excludeNames && name && category.excludeNames.test(name)) return false;
   return category.subclasses.includes(placeSubclass) || category.classes.includes(placeClass);
 }
