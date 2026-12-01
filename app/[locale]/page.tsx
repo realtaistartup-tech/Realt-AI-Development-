@@ -9,6 +9,8 @@ import { HeroCarousel } from "@/features/home/hero-carousel";
 import { GetStartedSteps } from "@/features/home/get-started-steps";
 import { HowItWorks } from "@/features/home/how-it-works";
 import { KeyFeatures } from "@/features/home/key-features";
+import { WorkFeatureCard } from "@/features/home/work-feature-card";
+import { WorkPhotos } from "@/features/home/work-photos";
 
 export default function Home() {
   const t = useTranslations("home");
@@ -52,6 +54,29 @@ export default function Home() {
             <p className="mt-6 text-lg font-semibold">{t("about.tagline")}</p>
           </div>
           <Countdown />
+        </div>
+      </section>
+
+      {/* Realt AI Work (for estate agents): being built step by step. */}
+      <section id="work" aria-labelledby="work-heading" className="scroll-mt-24">
+        <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
+          <div className="grid min-h-[360px] gap-10 rounded-3xl p-8 sm:p-12 lg:grid-cols-2 lg:items-center">
+            <div>
+              <h2 id="work-heading" className="max-w-xl text-3xl font-bold tracking-tight text-balance sm:text-4xl">
+                {t("work.heading")}
+              </h2>
+              <div className="mt-4 max-w-[26rem] space-y-4 text-lg text-muted-foreground text-pretty">
+                <p>{t("work.text")}</p>
+                <p>{t("work.text2")}</p>
+              </div>
+              <p className="mt-6 inline-flex items-center gap-2 rounded-full border border-border px-3 py-1 text-sm font-medium">
+                <span aria-hidden="true" className="size-2 rounded-full bg-primary" />
+                {t("work.status")}
+              </p>
+              <WorkFeatureCard className="mt-6 max-w-[26rem]" />
+            </div>
+            <WorkPhotos />
+          </div>
         </div>
       </section>
 

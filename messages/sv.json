@@ -225,6 +225,25 @@
       "description": "Frågor, idéer eller vill du testa Realt AI tidigt? Skriv till oss.",
       "subject": "Hej Realt AI",
       "business": "Är du mäklare, hyresvärd eller företag och vill veta mer? Skriv till oss, så berättar vi hur ett samarbete kan se ut."
+    },
+    "work": {
+      "heading": "Inom fastighetsbranschen? Kika in på Realt AI Work.",
+      "text": "AI som hjälper företag inom fastighets- och byggbranschen med det dagliga arbetet, från automatisering till smartare verktyg. Så att ert jobb blir enklare och går snabbare.",
+      "text2": "Mycket av arbetet i branschen går åt till samma moment om och om igen: att samla in information, sammanställa underlag och svara på samma frågor. Realt AI Work tar hand om de delarna, så att ni kan lägga tiden på det som faktiskt kräver er.",
+      "images": {
+        "logo": "Realt AI Work-logotypen",
+        "skyscrapers": "Höga kontorsbyggnader i glas sedda underifrån",
+        "agentPhone": "Mäklare i kostym som pratar i telefon utanför en kontorsbyggnad",
+        "site": "Byggarbetare samlade på en stor byggarbetsplats",
+        "handshake": "Mäklare som skakar hand med en kund vid ett bord"
+      },
+      "status": "Just nu i arbete: Realt AI Work för mäklare",
+      "card": {
+        "title": "Så hjälper vi mäklare",
+        "more": "Läs mer",
+        "less": "Visa mindre",
+        "text": "Vi börjar med mäklarna. Med Realt AI Work kan mäklaren gå igenom en köpares behov tillsammans med kunden och matcha dem mot kontorets egna bostäder. Resultatet blir en tydlig beslutsrapport som visar vad som passar bäst och varför."
+      }
     }
   },
   "onboarding": {

@@ -225,6 +225,25 @@
         "title": "Open your best matches",
         "description": "See your best options in the decision report and continue to the listing, where you find estate agents, landlords and other housing providers."
       }
+    },
+    "work": {
+      "heading": "In the property business? Take a look at Realt AI Work.",
+      "text": "AI that helps companies in property and construction with their everyday work, from automation to smarter tools. So your job gets easier and faster.",
+      "text2": "A lot of the work in the industry goes into the same tasks over and over: gathering information, putting together paperwork and answering the same questions. Realt AI Work takes care of those parts, so you can spend your time on what actually needs you.",
+      "images": {
+        "logo": "The Realt AI Work logo",
+        "skyscrapers": "Tall glass office buildings seen from below",
+        "agentPhone": "Estate agent in a suit talking on the phone outside an office building",
+        "site": "Construction workers gathered on a large building site",
+        "handshake": "Estate agent shaking hands with a client at a table"
+      },
+      "status": "In the works right now: Realt AI Work for estate agents",
+      "card": {
+        "title": "How we help estate agents",
+        "more": "Read more",
+        "less": "Show less",
+        "text": "We're starting with estate agents. With Realt AI Work, the agent can go through a buyer's needs together with the client and match them against the office's own homes. The result is a clear decision report that shows what fits best and why."
+      }
     }
   },
   "onboarding": {
