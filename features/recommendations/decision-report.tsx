@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { AlertTriangle, ArrowLeft, Check, Home, Maximize2, Loader2, MapPin, MessageSquare, Share2 } from "lucide-react";
+import { AlertTriangle, ArrowLeft, ArrowUpRight, Check, ChevronLeft, ChevronRight, ExternalLink, Home, Maximize2, Loader2, MapPin, MessageSquare, Share2 } from "lucide-react";
 
 import { Link } from "@/i18n/navigation";
 import { Button } from "@/components/ui/button";
@@ -10,7 +10,8 @@ import { Logo } from "@/components/logo";
 import { WorkLockup } from "@/features/assistant/work-intro";
 import { PrintExpandDetails } from "@/components/print-expand-details";
 import { loadPriorities, loadReportContext, type ReportContext } from "@/hooks/use-priorities-store";
-import { formatPrice } from "@/lib/format";
+import { formatArea, formatPrice } from "@/lib/format";
+import { canonicalTag } from "@/lib/tag-match";
 import { cn } from "@/lib/utils";
 import type {
   DecisionReport as DecisionReportData,
@@ -51,18 +52,133 @@ function scoreTier(score: number): "strong" | "partial" | "weak" {
 
 type Translate = ((key: string, values?: Record<string, string | number>) => string) & { has: (key: string) => boolean };
 
-/** Listing illustrations are placeholder SVGs until real photos exist; draw a theme-aware placeholder instead. */
-function PropertyImage({ property, className, lazy }: { property: Property; className?: string; lazy?: boolean }) {
-  if (!property.imageUrl || property.imageUrl.endsWith(".svg")) {
+/** A real photo (not one of the placeholder SVG illustrations). */
+function isPhoto(url: string | undefined): url is string {
+  return typeof url === "string" && url !== "" && !url.endsWith(".svg");
+}
+
+/** Address, town, price and size printed on the bottom of a photo. */
+type PhotoCaption = { address: string; city: string; price: string; area: string };
+
+/**
+ * The home's photo. With `gallery`, a home with several photos can be browsed
+ * (arrows, dots and swipe); otherwise only the cover is shown. With `caption`,
+ * the address, town, price and size sit on the bottom of the photo over a
+ * shade that is dark at the bottom and fades out towards the top. Homes
+ * without photos get a theme-aware placeholder.
+ */
+function PropertyImage({
+  property,
+  className,
+  lazy,
+  gallery,
+  caption,
+}: {
+  property: Property;
+  className?: string;
+  lazy?: boolean;
+  gallery?: boolean;
+  caption?: PhotoCaption;
+}) {
+  const tp = useTranslations("report.v2.photos");
+  const [index, setIndex] = useState(0);
+  const touchX = useRef<number | null>(null);
+  const photos = (property.photos?.length ? property.photos : [property.imageUrl]).filter(isPhoto);
+  const browsable = Boolean(gallery) && photos.length > 1;
+  const current = Math.min(index, Math.max(photos.length - 1, 0));
+  const go = (step: number) => setIndex((current + step + photos.length) % photos.length);
+  const arrowClass =
+    "absolute top-1/2 z-10 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full bg-black/45 text-white backdrop-blur-sm transition-opacity hover:bg-black/65 focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white sm:opacity-0 sm:group-hover:opacity-100 print:hidden";
+
+  if (photos.length === 0 && !caption) {
     return (
       <div className={cn("flex items-center justify-center bg-secondary text-muted-foreground", className)} role="img" aria-label={property.title}>
         <Home className="h-14 w-14 opacity-40" strokeWidth={1.25} aria-hidden="true" />
       </div>
     );
   }
+  if (!browsable && !caption) {
+    return (
+      // eslint-disable-next-line @next/next/no-img-element -- listing photos come from many hosts
+      <img src={photos[0]} alt={property.title} loading={lazy ? "lazy" : undefined} className={cn("object-cover", className)} />
+    );
+  }
+
   return (
-    // eslint-disable-next-line @next/next/no-img-element -- listing photos come from many hosts
-    <img src={property.imageUrl} alt={property.title} loading={lazy ? "lazy" : undefined} className={cn("object-cover", className)} />
+    <div
+      className={cn("group overflow-hidden", className)}
+      role={browsable ? "group" : undefined}
+      aria-roledescription={browsable ? tp("gallery") : undefined}
+      aria-label={browsable ? property.title : undefined}
+      onTouchStart={(event) => {
+        touchX.current = event.touches[0]?.clientX ?? null;
+      }}
+      onTouchEnd={(event) => {
+        const start = touchX.current;
+        const end = event.changedTouches[0]?.clientX;
+        touchX.current = null;
+        if (browsable && start !== null && end !== undefined && Math.abs(end - start) >= 40) go(end < start ? 1 : -1);
+      }}
+    >
+      {photos.length > 0 ? (
+        // eslint-disable-next-line @next/next/no-img-element -- listing photos come from many hosts
+        <img
+          src={photos[current]}
+          alt={browsable ? tp("alt", { title: property.title, number: current + 1, total: photos.length }) : property.title}
+          loading={lazy ? "lazy" : undefined}
+          className="absolute inset-0 h-full w-full object-cover"
+        />
+      ) : (
+        <div className="absolute inset-0 flex items-center justify-center bg-secondary text-muted-foreground" role="img" aria-label={property.title}>
+          <Home className="h-14 w-14 opacity-40" strokeWidth={1.25} aria-hidden="true" />
+        </div>
+      )}
+
+      {caption && (
+        <>
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 bottom-0 h-3/5 bg-gradient-to-t from-black/85 via-black/40 to-transparent"
+          />
+          <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-4 p-5 text-white sm:p-6">
+            <div className="min-w-0">
+              <p className="line-clamp-2 break-words text-lg font-semibold leading-tight drop-shadow-sm sm:text-xl">{caption.address}</p>
+              <p className="mt-0.5 truncate text-sm text-white/80">{caption.city}</p>
+            </div>
+            <div className="shrink-0 text-right">
+              <p className="text-lg font-semibold leading-tight tabular-nums drop-shadow-sm sm:text-xl">{caption.price}</p>
+              <p className="mt-0.5 text-sm tabular-nums text-white/80">{caption.area}</p>
+            </div>
+          </div>
+        </>
+      )}
+
+      {browsable && (
+        <>
+          <button type="button" onClick={() => go(-1)} aria-label={tp("previous")} className={cn(arrowClass, "left-3")}>
+            <ChevronLeft className="h-5 w-5" aria-hidden="true" />
+          </button>
+          <button type="button" onClick={() => go(1)} aria-label={tp("next")} className={cn(arrowClass, "right-3")}>
+            <ChevronRight className="h-5 w-5" aria-hidden="true" />
+          </button>
+          <span className="absolute right-3 top-3 rounded-full bg-black/55 px-2.5 py-1 text-xs font-medium tabular-nums text-white print:hidden">
+            {current + 1}/{photos.length}
+          </span>
+          <div className={cn("absolute inset-x-0 flex justify-center gap-1.5 print:hidden", caption ? "top-4" : "bottom-3")}>
+            {photos.map((photo, i) => (
+              <button
+                key={photo}
+                type="button"
+                onClick={() => setIndex(i)}
+                aria-label={tp("show", { number: i + 1, total: photos.length })}
+                aria-current={i === current}
+                className={cn("h-1.5 rounded-full transition-all", i === current ? "w-5 bg-white" : "w-1.5 bg-white/60 hover:bg-white/80")}
+              />
+            ))}
+          </div>
+        </>
+      )}
+    </div>
   );
 }
 
@@ -87,8 +203,8 @@ function conflictText(conflict: PriorityConflict, tr: Translate) {
 
 /** Must-haves the home lacks (same rule as the scoring engine). */
 function missedMustHaves(m: MatchResult, p: UserPriorities): string[] {
-  const amenities = m.property.amenities.map((a) => a.trim().toLowerCase());
-  return p.mustHaves.filter((item) => item.trim() && !amenities.includes(item.trim().toLowerCase()));
+  const has = [...m.property.amenities, ...m.property.lifestyleTags].map(canonicalTag);
+  return p.mustHaves.filter((item) => item.trim() && !has.includes(canonicalTag(item)));
 }
 
 /**
@@ -117,9 +233,9 @@ function factorLine(m: MatchResult, f: MatchFactor, p: UserPriorities, tr: Trans
         ? tr("f.spaceBedrooms", { bedrooms: prop.bedrooms, min: p.minBedrooms })
         : tr("f.spaceBathrooms", { bathrooms: prop.bathrooms, min: p.minBathrooms });
     case "safety":
-      return tr(met ? "f.safetyOk" : "f.safetyLow", { score: prop.neighborhoodSafetyScore });
+      return tr(met ? "f.safetyOk" : "f.safetyLow", { score: prop.neighborhoodSafetyScore ?? 0 });
     case "schools":
-      return tr(met ? "f.schoolsOk" : "f.schoolsLow", { rating: prop.schoolRating });
+      return tr(met ? "f.schoolsOk" : "f.schoolsLow", { rating: prop.schoolRating ?? 0 });
     default:
       return tr(met ? "f.lifestyleOk" : "f.lifestyleLow");
   }
@@ -317,25 +433,59 @@ export function DecisionReport() {
   });
   const kindOf = (m: MatchResult) =>
     m.property.agentKind ?? ((m.property.listingType ?? tenure) === "rent" ? "landlord" : "broker");
+  /** The listing's own description, credited to whoever wrote it (agent, landlord or rental site). */
+  const agentWords = (m: MatchResult) => {
+    const text = m.property.description.trim();
+    if (!text) return null;
+    return (
+      <figure className="border-l-2 border-border pl-4">
+        <figcaption className="text-xs font-semibold uppercase tracking-[0.08em] text-muted-foreground">
+          {tr(`agentWords.${kindOf(m)}`)}
+        </figcaption>
+        <blockquote className="mt-1.5 line-clamp-4 text-[15px] leading-relaxed text-muted-foreground">
+          {tr("agentWords.quote", { text })}
+        </blockquote>
+      </figure>
+    );
+  };
   const listingButton = (m: MatchResult) => {
     const kind = kindOf(m);
-    const label = m.property.agentName ? tr("agent.toNamed", { name: m.property.agentName }) : tr(`agent.${kind}Cta`);
+    const url = m.property.listingUrl;
+    if (url) {
+      let host = "";
+      try {
+        host = new URL(url).hostname.replace(/^www\./, "");
+      } catch {
+        host = "";
+      }
+      const source = m.property.agentName ?? host;
+      return (
+        <a
+          href={url}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="group flex items-center justify-between gap-4 rounded-2xl border border-border p-4 transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring print:hidden"
+        >
+          <span className="flex min-w-0 items-center gap-3">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-foreground text-background">
+              <ExternalLink className="h-4 w-4" aria-hidden="true" />
+            </span>
+            <span className="min-w-0">
+              <span className="block text-[15px] font-semibold">{tr("agent.openListing")}</span>
+              {source && <span className="block truncate text-sm text-muted-foreground">{source}</span>}
+            </span>
+          </span>
+          <ArrowUpRight className="h-5 w-5 shrink-0 text-muted-foreground transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" aria-hidden="true" />
+          <span className="sr-only">{tr("agent.opensNewTab")}</span>
+        </a>
+      );
+    }
+    // An agency's own report needs no "who shows this" line; seekers are told who does.
+    if (isBroker) return null;
     return (
-      <div>
-        {m.property.listingUrl ? (
-          <Button asChild variant="outline" className="rounded-full">
-            <a href={m.property.listingUrl} target="_blank" rel="noopener noreferrer">{label} →</a>
-          </Button>
-        ) : (
-          <p className="text-sm text-muted-foreground">
-            {isBroker
-              ? tr("agent.yourListing")
-              : m.property.agentName
-                ? tr("agent.shownBy", { name: m.property.agentName })
-                : tr(`agent.${kind}Text`)}
-          </p>
-        )}
-      </div>
+      <p className="text-sm text-muted-foreground">
+        {m.property.agentName ? tr("agent.shownBy", { name: m.property.agentName }) : tr(`agent.${kind}Text`)}
+      </p>
     );
   };
   const nextStepBlock = best ? listingButton(best) : null;
@@ -404,7 +554,13 @@ export function DecisionReport() {
             {best && (
               <article className="flex min-w-0 flex-[999_1_560px] flex-wrap overflow-hidden rounded-3xl border border-border">
                 <div className="relative min-h-[260px] flex-[1_1_280px] bg-secondary">
-                  <PropertyImage property={best.property} className="absolute inset-0 h-full w-full" />
+                  <PropertyImage
+                    key={best.property.id}
+                    property={best.property}
+                    className="absolute inset-0 h-full w-full"
+                    gallery
+                    caption={{ address: best.property.address, city: best.property.city, price: money(best.property.price), area: formatArea(best.property.areaSqm) }}
+                  />
                 </div>
                 <div className="flex flex-[1_1_300px] flex-col gap-4 p-6 sm:p-7">
                   <div className="flex flex-wrap items-center gap-2">
@@ -412,11 +568,6 @@ export function DecisionReport() {
                   </div>
                   <div>
                     <h2 className="text-2xl font-semibold">{best.property.title}</h2>
-                    <p className="mt-2 text-3xl font-bold tracking-tight tabular-nums">{money(best.property.price)}</p>
-                    <p className="mt-1 flex items-center gap-1 text-sm text-muted-foreground">
-                      <MapPin className="h-3.5 w-3.5" aria-hidden="true" />
-                      {best.property.address}, {best.property.city}
-                    </p>
                   </div>
                   <ul className="space-y-2.5 text-[15px] leading-snug">
                     {bestStrengths.map((item) => (
@@ -432,6 +583,7 @@ export function DecisionReport() {
                       </li>
                     ))}
                   </ul>
+                  {agentWords(best)}
                   {nextStepBlock}
                   <a href="#homes" className="mt-auto text-[15px] font-semibold underline underline-offset-4 print:hidden">
                     {tr("compareLink")}
@@ -511,18 +663,20 @@ export function DecisionReport() {
               </div>
               <div className="flex flex-wrap">
                 <div className="relative min-h-[280px] flex-[1_1_320px] bg-secondary">
-                  <PropertyImage property={focused.property} className="absolute inset-0 h-full w-full" />
+                  <PropertyImage
+                    key={focused.property.id}
+                    property={focused.property}
+                    className="absolute inset-0 h-full w-full"
+                    gallery
+                    caption={{ address: focused.property.address, city: focused.property.city, price: money(focused.property.price), area: formatArea(focused.property.areaSqm) }}
+                  />
                 </div>
                 <div className="flex flex-[1_1_420px] flex-col gap-5 p-6 sm:p-8">
                   <div>
                     <h3 className="text-2xl font-semibold">{focused.property.title}</h3>
-                    <p className="mt-2 text-3xl font-bold tracking-tight tabular-nums">{money(focused.property.price)}</p>
-                    <p className="mt-1 flex items-center gap-1 text-sm text-muted-foreground">
-                      <MapPin className="h-3.5 w-3.5" aria-hidden="true" />
-                      {focused.property.address}, {focused.property.city}
-                    </p>
                   </div>
                   {factorList(focused, true)}
+                  {agentWords(focused)}
                   {listingButton(focused)}
                 </div>
               </div>
@@ -631,11 +785,11 @@ export function DecisionReport() {
                     </tr>}
                     <tr className="border-t border-border">
                       <th scope="row" className="px-3 py-2.5 text-left font-normal">{tr("rowSafety")}</th>
-                      {compare.map((m) => <td key={m.property.id} className="px-3 py-2.5">{m.property.neighborhoodSafetyScore}/100</td>)}
+                      {compare.map((m) => <td key={m.property.id} className="px-3 py-2.5">{m.property.neighborhoodSafetyScore === undefined ? "–" : `${m.property.neighborhoodSafetyScore}/100`}</td>)}
                     </tr>
                     <tr className="border-t border-border">
                       <th scope="row" className="px-3 py-2.5 text-left font-normal">{tr("rowSchools")}</th>
-                      {compare.map((m) => <td key={m.property.id} className="px-3 py-2.5">{m.property.schoolRating}/10</td>)}
+                      {compare.map((m) => <td key={m.property.id} className="px-3 py-2.5">{m.property.schoolRating === undefined ? "–" : `${m.property.schoolRating}/10`}</td>)}
                     </tr>
                   </tbody>
                 </table>

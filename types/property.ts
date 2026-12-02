@@ -18,12 +18,16 @@ export interface Property {
   commuteMinutesByMode: Partial<Record<CommuteMode, number>>;
   amenities: string[];
   lifestyleTags: string[];
-  yearBuilt: number;
-  /** 0-100, higher is safer */
-  neighborhoodSafetyScore: number;
-  /** 0-10 */
-  schoolRating: number;
+  /** Unknown for some homes, e.g. when an agency left it empty. */
+  yearBuilt?: number;
+  /** 0-100, higher is safer. Missing when there is no data for the area; it is then not scored. */
+  neighborhoodSafetyScore?: number;
+  /** 0-10. Missing when there is no data for the area; it is then not scored. */
+  schoolRating?: number;
+  /** Cover photo; empty when the home has none. */
   imageUrl: string;
+  /** All photos, cover first, when there are several. */
+  photos?: string[];
   description: string;
   /** Who shows the home: a real-estate agency (e.g. "Svensk Fastighetsförmedling"), a landlord or a rental site. */
   agentName?: string;

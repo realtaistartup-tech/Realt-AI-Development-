@@ -1,13 +1,14 @@
 import type { MatchFactor, MatchResult, Property, UserPriorities } from "@/types";
 import { CRITICAL_IMPORTANCE } from "@/types";
 import { formatArea, formatPrice } from "@/lib/format";
+import { canonicalTag } from "@/lib/tag-match";
 import { clampScore, getImportance } from "./priority-helpers";
 
 export { detectPriorityConflicts } from "./conflict-detection";
 
-/** Trim + lowercase so that all text comparisons behave the same way. */
+/** Trim + lowercase, and Swedish or alternative words mapped to the shared keys ("trädgård" → "garden"). */
 function normalize(value: string): string {
-  return value.trim().toLowerCase();
+  return canonicalTag(value);
 }
 
 /** Drops empty entries from a list of user-entered strings. */
@@ -73,6 +74,17 @@ function scoreCommute(
       score: 70,
       weight: 0,
       explanation: "No workplace or school was given, so commute is not scored.",
+      isRisk: false,
+    };
+  }
+
+  if (Object.keys(property.commuteMinutesByMode).length === 0) {
+    return {
+      category: "commute",
+      label: "Commute fit",
+      score: 70,
+      weight: 0,
+      explanation: "Travel times are not known for this property yet, so commute is not scored.",
       isRisk: false,
     };
   }
@@ -162,6 +174,16 @@ function scoreSafety(
   property: Property,
   priorities: UserPriorities,
 ): MatchFactor {
+  if (property.neighborhoodSafetyScore === undefined) {
+    return {
+      category: "safety",
+      label: "Neighborhood safety",
+      score: 70,
+      weight: 0,
+      explanation: "No safety data for this area yet, so safety is not scored.",
+      isRisk: false,
+    };
+  }
   const score = clampScore(property.neighborhoodSafetyScore);
 
   return {
@@ -178,6 +200,16 @@ function scoreSchools(
   property: Property,
   priorities: UserPriorities,
 ): MatchFactor {
+  if (property.schoolRating === undefined) {
+    return {
+      category: "schools",
+      label: "School quality",
+      score: 70,
+      weight: 0,
+      explanation: "No school data for this area yet, so schools are not scored.",
+      isRisk: false,
+    };
+  }
   const score = clampScore(property.schoolRating * 10);
 
   return {
@@ -244,7 +276,7 @@ function findViolatedDealBreaker(
     return (
       amenities.includes(normalizedBreaker) ||
       tags.includes(normalizedBreaker) ||
-      description.includes(normalizedBreaker)
+      description.includes(breaker.trim().toLowerCase())
     );
   });
 }
@@ -300,7 +332,8 @@ export function scoreProperty(
         factors.length;
 
   const mustHaves = cleanList(priorities.mustHaves);
-  const propertyAmenities = property.amenities.map(normalize);
+  // A must-have can be a feature ("garden") or an area quality ("quiet").
+  const propertyAmenities = [...property.amenities, ...property.lifestyleTags].map(normalize);
 
   const missedMustHaves = mustHaves.filter(
     (item) => !propertyAmenities.includes(normalize(item)),

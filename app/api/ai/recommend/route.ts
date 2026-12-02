@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 
+import { listingToProperty, listListings } from "@/lib/broker/listings";
 import { brokerFromRequest } from "@/lib/broker/session";
 import { matchesPlace } from "@/lib/location-match";
 import { recommendationRequestSchema } from "@/lib/validation";
@@ -46,7 +47,11 @@ export async function POST(request: Request) {
     if (!office) {
       return NextResponse.json({ error: "Agency sign-in required." }, { status: 401 });
     }
-    properties = properties.filter((property) => property.officeId === office.id);
+    // The agency's own published homes. The built-in test agency also keeps its sample homes.
+    const own = (await listListings(office.id))
+      .filter((listing) => listing.published)
+      .map((listing) => listingToProperty(listing, office));
+    properties = [...own, ...properties.filter((property) => property.officeId === office.id)];
   } else if (place) {
     // Home seekers only see homes in (or, if they asked for it, around) the place they named.
     properties = properties.filter((property) => matchesPlace(property, place, scope));

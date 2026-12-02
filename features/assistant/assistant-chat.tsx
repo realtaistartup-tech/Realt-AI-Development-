@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import {
   ArrowRight,
+  House,
   MessageSquare,
   MoreHorizontal,
   PanelLeftClose,
@@ -1645,6 +1646,16 @@ export function AssistantChat({
           >
             <SquarePen className="h-5 w-5" aria-hidden="true" />
           </button>
+          {isBroker && (
+            <Link
+              href="/broker/listings"
+              aria-label={taBase("brokerMenu.ourHomes")}
+              title={taBase("brokerMenu.ourHomes")}
+              className="flex h-10 w-10 items-center justify-center rounded-xl text-muted-foreground hover:bg-muted hover:text-foreground"
+            >
+              <House className="h-5 w-5" aria-hidden="true" />
+            </Link>
+          )}
           <button
             type="button"
             aria-label={ta("pinned")}
@@ -1683,6 +1694,14 @@ export function AssistantChat({
             <SquarePen className="h-4 w-4" aria-hidden="true" />
             {ta("newChat")}
           </Button>
+          {isBroker && (
+            <Button asChild variant="ghost" className="mt-1 w-full justify-start gap-2">
+              <Link href="/broker/listings">
+                <House className="h-4 w-4" aria-hidden="true" />
+                {taBase("brokerMenu.ourHomes")}
+              </Link>
+            </Button>
+          )}
         </div>
 
         <nav aria-label={ta("history")} className="mt-4 flex-1 overflow-y-auto px-3">
