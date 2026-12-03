@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { AlertTriangle, ArrowLeft, ArrowUpRight, Check, ChevronLeft, ChevronRight, ExternalLink, Home, Maximize2, Loader2, MapPin, MessageSquare, Share2 } from "lucide-react";
+import { AlertTriangle, ArrowLeft, ArrowUpRight, Check, ChevronLeft, ChevronRight, Download, ExternalLink, Home, Maximize2, Loader2, MapPin, MessageSquare, Share2 } from "lucide-react";
 
 import { Link } from "@/i18n/navigation";
 import { Button } from "@/components/ui/button";
@@ -10,6 +10,7 @@ import { Logo } from "@/components/logo";
 import { WorkLockup } from "@/features/assistant/work-intro";
 import { PrintExpandDetails } from "@/components/print-expand-details";
 import { loadPriorities, loadReportContext, type ReportContext } from "@/hooks/use-priorities-store";
+import type { RecommendationRequest } from "@/lib/validation";
 import { formatArea, formatPrice } from "@/lib/format";
 import { canonicalTag } from "@/lib/tag-match";
 import { cn } from "@/lib/utils";
@@ -26,6 +27,7 @@ import { PRIORITY_FIELD_ORDER } from "@/types";
 import { MapCard } from "./map-card";
 import { ReportSettingsMenu } from "./report-settings-menu";
 import { SaveSearchButton } from "./save-search-button";
+import { ShareWithClient } from "./share-with-client";
 
 type LoadState =
   | { status: "loading" }
@@ -140,9 +142,9 @@ function PropertyImage({
             aria-hidden="true"
             className="pointer-events-none absolute inset-x-0 bottom-0 h-3/5 bg-gradient-to-t from-black/85 via-black/40 to-transparent"
           />
-          <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-4 p-5 text-white sm:p-6">
-            <div className="min-w-0">
-              <p className="line-clamp-2 break-words text-lg font-semibold leading-tight drop-shadow-sm sm:text-xl">{caption.address}</p>
+          <div className="absolute inset-x-0 bottom-0 flex flex-wrap items-end justify-between gap-x-4 gap-y-2 p-5 text-white sm:p-6">
+            <div className="min-w-0 max-w-full">
+              <p className="line-clamp-2 text-lg font-semibold leading-tight drop-shadow-sm sm:text-xl">{caption.address}</p>
               <p className="mt-0.5 truncate text-sm text-white/80">{caption.city}</p>
             </div>
             <div className="shrink-0 text-right">
@@ -258,13 +260,39 @@ function splitFactors(m: MatchResult) {
  * DecisionReport data (services/report/decision-report.ts) plus what the
  * assistant chat learned; nothing is invented here.
  */
-export function DecisionReport() {
+/** A report an agency shared with its client through a link: shown read-only. */
+export interface SharedReportView {
+  report: DecisionReportData;
+  context: ReportContext;
+  officeName: string;
+  expiresAt: string;
+}
+
+/** The request the report is built from, using what this browser saved during the chat. */
+function reportRequest(): { request: RecommendationRequest; context: ReportContext | null } | null {
+  const loaded = loadPriorities();
+  const reportContext = loadReportContext();
+  if (!loaded) return null;
+  return {
+    context: reportContext,
+    request: {
+      priorities: loaded.priorities,
+      confidence: loaded.confidence,
+      audience: reportContext?.audience,
+      place: reportContext?.audience === "broker" ? undefined : reportContext?.place,
+      scope: reportContext?.scope,
+      commuteKnown: Boolean(reportContext?.profile?.work || reportContext?.profile?.workAddress),
+    },
+  };
+}
+
+export function DecisionReport({ shared }: { shared?: SharedReportView } = {}) {
   const t = useTranslations("recommendations");
   const tr = useTranslations("report.v2");
   const ta = useTranslations("assistant");
   const locale = useLocale();
-  const [state, setState] = useState<LoadState>({ status: "loading" });
-  const [context, setContext] = useState<ReportContext | null>(null);
+  const [state, setState] = useState<LoadState>(shared ? { status: "ready", report: shared.report } : { status: "loading" });
+  const [context, setContext] = useState<ReportContext | null>(shared?.context ?? null);
   const [checked, setChecked] = useState<Record<string, boolean>>({});
   const [copied, setCopied] = useState(false);
   /** Property shown on its own with the full analysis; null = all homes in the grid. */
@@ -272,25 +300,19 @@ export function DecisionReport() {
   const reportRef = useRef<HTMLDivElement>(null);
 
   const load = useCallback(() => {
+    // A shared report arrives ready from the server; nothing to compute here.
+    if (shared) return;
     setState({ status: "loading" });
-    const loaded = loadPriorities();
-    const reportContext = loadReportContext();
-    setContext(reportContext);
-    if (!loaded) {
+    const built = reportRequest();
+    setContext(loadReportContext());
+    if (!built) {
       setState({ status: "missing-priorities" });
       return;
     }
     fetch("/api/ai/recommend", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        priorities: loaded.priorities,
-        confidence: loaded.confidence,
-        audience: reportContext?.audience,
-        place: reportContext?.audience === "broker" ? undefined : reportContext?.place,
-        scope: reportContext?.scope,
-        commuteKnown: Boolean(reportContext?.profile?.work || reportContext?.profile?.workAddress),
-      }),
+      body: JSON.stringify(built.request),
     })
       .then(async (response) => {
         if (!response.ok) throw new Error(t("error.generic"));
@@ -528,14 +550,39 @@ export function DecisionReport() {
             {context?.audience === "broker" ? <WorkLockup size="md" /> : <Logo className="h-4 sm:h-5" />}
           </Link>
           <div className="flex shrink-0 items-center gap-2 print:hidden">
-            {!isBroker && <SaveSearchButton priorities={priorities} compact />}
-            <Button variant="outline" size="sm" className="rounded-full" onClick={() => void share()} aria-label={tr("share")}>
-              <Share2 className="h-4 w-4" aria-hidden="true" />
-              <span className="hidden sm:inline">{copied ? tr("linkCopied") : tr("share")}</span>
+            {!isBroker && !shared && <SaveSearchButton priorities={priorities} compact />}
+            {isBroker && !shared ? (
+              <ShareWithClient
+                buildInput={() => {
+                  const built = reportRequest();
+                  return built ? { request: built.request, context: built.context ?? {} } : null;
+                }}
+              />
+            ) : (
+              !shared && (
+                <Button variant="outline" size="sm" className="rounded-full" onClick={() => void share()} aria-label={tr("share")}>
+                  <Share2 className="h-4 w-4" aria-hidden="true" />
+                  <span className="hidden sm:inline">{copied ? tr("linkCopied") : tr("share")}</span>
+                </Button>
+              )
+            )}
+            <Button variant="outline" size="sm" className="rounded-full" onClick={() => window.print()} aria-label={tr("pdf")}>
+              <Download className="h-4 w-4" aria-hidden="true" />
+              <span className="hidden sm:inline">{tr("pdf")}</span>
             </Button>
             <ReportSettingsMenu />
           </div>
         </div>
+        {shared && (
+          <p className="mx-auto mt-2 max-w-6xl px-1 text-sm text-muted-foreground sm:px-5">
+            {tr("sharedFrom", {
+              office: shared.officeName,
+              date: new Intl.DateTimeFormat(locale === "sv" ? "sv-SE" : "en-GB", { day: "numeric", month: "long", year: "numeric" }).format(
+                new Date(shared.expiresAt),
+              ),
+            })}
+          </p>
+        )}
       </div>
 
       <div className="mx-auto max-w-6xl space-y-20 px-4 pb-16 pt-8 sm:px-8 sm:pt-12 print:space-y-10">
@@ -805,7 +852,9 @@ export function DecisionReport() {
               <p className="text-xs font-semibold uppercase tracking-[0.12em] text-muted-foreground">{tr("youEyebrow")}</p>
               <h2 id="you-heading" className="mt-2 text-2xl font-semibold tracking-tight sm:text-3xl">{tr("youHeading")}</h2>
             </div>
-            <Link href="/assistant" className="text-[15px] font-semibold underline underline-offset-4 print:hidden">{tr("changeAnswers")}</Link>
+            {!shared && (
+              <Link href={isBroker ? "/broker" : "/assistant"} className="text-[15px] font-semibold underline underline-offset-4 print:hidden">{tr("changeAnswers")}</Link>
+            )}
           </div>
           <div className="mt-6 grid gap-4 [grid-template-columns:repeat(auto-fit,minmax(220px,1fr))]">
             <div className="rounded-2xl bg-secondary p-5">
@@ -941,16 +990,18 @@ export function DecisionReport() {
                 </ul>
               </div>
             )}
+            {!shared && (
             <div className="rounded-3xl bg-secondary p-6 print:hidden">
               <h3 className="text-lg font-semibold">{tr("askHeading")}</h3>
               <p className="mt-1.5 text-sm text-muted-foreground">{tr("askHint")}</p>
               <Button asChild className="mt-4 rounded-full">
-                <Link href="/assistant">
+                <Link href={isBroker ? "/broker" : "/assistant"}>
                   <MessageSquare className="h-4 w-4" aria-hidden="true" />
                   {tr("askCta")}
                 </Link>
               </Button>
             </div>
+            )}
           </aside>
         </section>
 

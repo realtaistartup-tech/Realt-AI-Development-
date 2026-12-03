@@ -70,6 +70,26 @@ export const recommendationRequestSchema = z.object({
 
 export type RecommendationRequest = z.infer<typeof recommendationRequestSchema>;
 
+/** What the chat learned beyond the scored priorities (see hooks/use-priorities-store.ts). Size-limited. */
+export const reportContextSchema = z.object({
+  tenure: z.enum(["rent", "buy"]).optional(),
+  place: z.string().trim().max(200).optional(),
+  profile: z
+    .record(z.string().max(60), z.string().max(600))
+    .refine((value) => Object.keys(value).length <= 40, "Too many answers")
+    .optional(),
+  householdSize: z.number().int().min(0).max(50).nullable().optional(),
+  scope: z.enum(["only", "nearby", "wider"]).optional(),
+  audience: z.enum(["seeker", "broker"]).optional(),
+});
+
+/** An agency shares a report with its client: the server rebuilds the report from these answers. */
+export const shareReportRequestSchema = z.object({
+  request: recommendationRequestSchema,
+  context: reportContextSchema,
+  locale: z.enum(["sv", "en"]),
+});
+
 export const saveSearchRequestSchema = z.object({
   priorities: userPrioritiesSchema,
 });

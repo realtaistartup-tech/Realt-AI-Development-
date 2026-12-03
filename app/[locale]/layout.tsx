@@ -102,7 +102,7 @@ export default async function RootLayout({
               >
                 {t("skipToContent")}
               </a>
-              <HideInApp alsoOn={["/recommendations"]}>
+              <HideInApp alsoOn={["/recommendations", "/report"]}>
                 <SiteHeader />
               </HideInApp>
               <main id="main-content" className="flex-1">

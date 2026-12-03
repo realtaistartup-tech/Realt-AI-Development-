@@ -600,6 +600,23 @@
         "rentalSite": "Uthyrarens ord",
         "quote": "”{text}”"
       },
+      "shareClient": {
+        "button": "Dela med kunden",
+        "title": "Dela rapporten med kunden",
+        "description": "Skapa en privat länk som kunden kan öppna på mobilen eller datorn.",
+        "working": "Skapar länken…",
+        "error": "Det gick inte att skapa länken just nu. Försök igen.",
+        "retry": "Försök igen",
+        "linkLabel": "Länk till kundens rapport",
+        "expires": "Länken fungerar till och med {date}.",
+        "copy": "Kopiera länk",
+        "copied": "Kopierad",
+        "send": "Skicka",
+        "open": "Öppna",
+        "privacy": "Alla som har länken kan se rapporten, även kundens svar om hushåll och ekonomi. Skicka den bara till kunden.",
+        "shareTitle": "Din bostadsrapport"
+      },
+      "sharedFrom": "Rapport från {office}. Länken fungerar till och med {date}.",
       "perMonth": "{price} i månaden",
       "commuteNoWorkplace": "Ingen arbetsplats eller skola angiven, så pendling räknas inte med",
       "question": {

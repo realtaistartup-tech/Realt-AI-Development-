@@ -600,6 +600,23 @@
         "rentalSite": "The rental site's words",
         "quote": "“{text}”"
       },
+      "shareClient": {
+        "button": "Share with client",
+        "title": "Share the report with your client",
+        "description": "Create a private link your client can open on their phone or computer.",
+        "working": "Creating the link…",
+        "error": "We couldn't create the link right now. Please try again.",
+        "retry": "Try again",
+        "linkLabel": "Link to your client's report",
+        "expires": "The link works until {date}.",
+        "copy": "Copy link",
+        "copied": "Copied",
+        "send": "Send",
+        "open": "Open",
+        "privacy": "Anyone with the link can see the report, including your client's answers about household and finances. Only send it to your client.",
+        "shareTitle": "Your home report"
+      },
+      "sharedFrom": "Report from {office}. The link works until {date}.",
       "perMonth": "{price} a month",
       "commuteNoWorkplace": "No workplace or school given, so commute isn't counted",
       "question": {
