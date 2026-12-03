@@ -52,7 +52,7 @@ function scoreTier(score: number): "strong" | "partial" | "weak" {
   return "weak";
 }
 
-type Translate = ((key: string, values?: Record<string, string | number>) => string) & { has: (key: string) => boolean };
+export type Translate = ((key: string, values?: Record<string, string | number>) => string) & { has: (key: string) => boolean };
 
 /** A real photo (not one of the placeholder SVG illustrations). */
 function isPhoto(url: string | undefined): url is string {
@@ -185,7 +185,7 @@ function PropertyImage({
 }
 
 /** A conflict in the reader's language; falls back to the engine's English text for unknown ids. */
-function conflictText(conflict: PriorityConflict, tr: Translate) {
+export function conflictText(conflict: PriorityConflict, tr: Translate) {
   const base = `conflict.${conflict.id}`;
   const has = tr.has(`${base}.title`);
   return {
@@ -238,8 +238,13 @@ function factorLine(m: MatchResult, f: MatchFactor, p: UserPriorities, tr: Trans
       return tr(met ? "f.safetyOk" : "f.safetyLow", { score: prop.neighborhoodSafetyScore ?? 0 });
     case "schools":
       return tr(met ? "f.schoolsOk" : "f.schoolsLow", { rating: prop.schoolRating ?? 0 });
-    default:
-      return tr(met ? "f.lifestyleOk" : "f.lifestyleLow");
+    default: {
+      if (met) return tr("f.lifestyleOk");
+      const wanted = p.lifestyleTags.filter((tag) => tag.trim()).map(canonicalTag);
+      const has = prop.lifestyleTags.map(canonicalTag);
+      const matched = wanted.filter((tag) => has.includes(tag)).length;
+      return matched > 0 ? tr("f.lifestyleSome", { matched, total: wanted.length }) : tr("f.lifestyleLow");
+    }
   }
 }
 
@@ -419,6 +424,9 @@ export function DecisionReport({ shared }: { shared?: SharedReportView } = {}) {
   const trLoose = tr as unknown as Translate;
   const isBroker = context?.audience === "broker";
   const money = (value: number) => (tenure === "rent" ? tr("perMonth", { price: formatPrice(value) }) : formatPrice(value));
+  const scoredCategories = new Set(
+    report.topMatches.flatMap((m) => m.factors.filter((factor) => factor.weight > 0).map((factor) => factor.category)),
+  );
   const conflicts = report.conflicts.map((conflict) => ({ conflict, text: conflictText(conflict, trLoose) }));
   const bestFactors = best ? best.factors.filter((f) => f.weight > 0) : [];
   const appreciate = best
@@ -889,7 +897,11 @@ export function DecisionReport({ shared }: { shared?: SharedReportView } = {}) {
 
           <h3 className="mt-14 text-xs font-semibold uppercase tracking-[0.12em] text-muted-foreground">{tr("weightsEyebrow")}</h3>
           <div className="mt-4 max-w-2xl space-y-3">
-            {report.priorityRanking.map((entry) => (
+            {report.priorityRanking
+              // Only what actually counted: e.g. commute without a workplace, or safety and
+              // schools for an agency's own homes (no data yet), are left out of the score.
+              .filter((entry) => scoredCategories.size === 0 || scoredCategories.has(entry.category))
+              .map((entry) => (
               <div key={entry.category} className="flex items-center gap-4">
                 <span className="w-28 text-[15px]">{tr(`cat.${entry.category}`)}</span>
                 <span className="h-2.5 flex-1 overflow-hidden rounded-full bg-muted" aria-hidden="true">
@@ -1005,7 +1017,15 @@ export function DecisionReport({ shared }: { shared?: SharedReportView } = {}) {
           </aside>
         </section>
 
-        <p className="border-t border-border pt-6 text-xs leading-relaxed text-muted-foreground">{tr("disclaimer")}</p>
+        {shared && (
+          <section className="rounded-2xl border border-border p-5 text-sm leading-relaxed" aria-labelledby="shared-privacy">
+            <h2 id="shared-privacy" className="font-semibold">{tr("sharedPrivacy.title")}</h2>
+            <p className="mt-1.5 text-muted-foreground">{tr("sharedPrivacy.text", { office: shared.officeName })}</p>
+          </section>
+        )}
+        <p className="border-t border-border pt-6 text-xs leading-relaxed text-muted-foreground">
+          {isBroker ? tr("disclaimerBroker") : tr("disclaimer")}
+        </p>
       </div>
     </div>
   );

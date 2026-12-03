@@ -34,6 +34,7 @@ import { nextClarifyingField } from "@/services/onboarding/clarifying-flow";
 import type { PriorityConfidence, PriorityFieldKey, UserPriorities } from "@/types";
 import type { BrokerOfficeInfo } from "@/types/broker";
 import { PriorityReviewForm } from "@/features/onboarding/priority-review-form";
+import { conflictText, type Translate } from "@/features/recommendations/decision-report";
 
 type Category = UserPriorities["weights"][number]["category"];
 type Stage = "chatting" | "review" | "editing";
@@ -519,6 +520,8 @@ export function AssistantChat({
   const { account } = useAccount();
   const tOnboarding = useTranslations("onboarding");
   const taBase = useTranslations("assistant");
+  // Conflicts come from the engine in English; the report keeps their texts in both languages.
+  const tConflict = useTranslations("report.v2") as unknown as Translate;
   // Realt AI Work: the agent types about their client, so questions talk about
   // "the client" instead of "you". assistant.broker.* replaces a text when it exists.
   const ta = ((key: string, params?: Record<string, unknown>) =>
@@ -2049,8 +2052,8 @@ export function AssistantChat({
                       </ul>
                     </section>
 
-                    {conflicts.map((conflict) => (
-                      <section key={conflict.id} className="rounded-2xl border border-border p-4">
+                    {conflicts.map((conflict) => conflictText(conflict, tConflict)).map((conflict, index) => (
+                      <section key={conflicts[index].id} className="rounded-2xl border border-border p-4">
                         <p className="mb-2 flex items-center gap-2 text-xs font-medium uppercase tracking-wide text-muted-foreground">
                           <span className="h-2 w-2 rounded-full bg-foreground" aria-hidden="true" />
                           {ta("conflictsTitle")}

@@ -497,6 +497,7 @@
         "schoolsLow": "Skolorna i närheten har betyget {rating}/10",
         "lifestyleOk": "Passar dina livsstilsönskemål",
         "lifestyleLow": "Passar inte dina livsstilsönskemål",
+        "lifestyleSome": "Passar {matched} av {total} livsstilsönskemål",
         "missingMustHave": "Saknar {item}, som du har som måste"
       },
       "contextBuy": "Köpa i {place}",
@@ -617,6 +618,11 @@
         "shareTitle": "Din bostadsrapport"
       },
       "sharedFrom": "Rapport från {office}. Länken fungerar till och med {date}.",
+      "sharedPrivacy": {
+        "title": "Om dina uppgifter",
+        "text": "Rapporten har tagits fram av {office} med hjälp av Realt AI, utifrån det du berättat för mäklaren. {office} ansvarar för dina uppgifter, och Realt AI behandlar dem bara för att visa dig rapporten. Den kan bara öppnas med den här länken och raderas efter 30 dagar. Vill du att den tas bort tidigare, eller har du frågor om dina uppgifter, kontakta din mäklare."
+      },
+      "disclaimerBroker": "Realt AI är ett beslutsstöd, inte finansiell eller juridisk rådgivning. Kontrollera viktiga uppgifter med mäklaren innan du bestämmer dig.",
       "perMonth": "{price} i månaden",
       "commuteNoWorkplace": "Ingen arbetsplats eller skola angiven, så pendling räknas inte med",
       "question": {
@@ -1575,12 +1581,18 @@
       "error_tooMany": "För många försök. Vänta en minut och försök igen.",
       "error_unavailable": "Inloggningen är inte tillgänglig just nu.",
       "error_generic": "Något gick fel. Försök igen.",
+      "privacy": "Chatten sparas i er webbläsare. En rapport ni delar sparas hos oss inom EU i 30 dagar. Skriv aldrig personnummer eller hälsouppgifter. Vi säljer aldrig era kunders uppgifter och tränar ingen AI på dem.",
       "help": "Saknar ni kod? Kontakta Realt AI så hjälper vi er.",
       "back": "Till Realt AI för bostadssökare"
     },
     "broker": {
       "disclaimer": "Realt AI kan göra fel. Kontrollera viktiga uppgifter innan kunden fattar sitt bostadsbeslut.",
       "summaryIntro": "Tack! Så här har jag förstått kunden. Kontrollera och justera innan jag letar bland era bostäder.",
+      "profile_reason": "Därför flyttar kunden",
+      "checklistTitle": "Innan kunden bestämmer sig",
+      "checklistIntro": "Sådant som är värt att kolla för varje bostad kunden funderar seriöst på. Jag hjälper er med det för varje träff.",
+      "checkBuy5": "Se till att kunden har lånelöfte innan budgivningen och räkna på hur en högre ränta påverkar.",
+      "checkAll2": "Testa pendlingen vid den tid kunden faktiskt skulle åka.",
       "situationTitle": "Kundens situation",
       "profileTitle": "Kundens liv och önskemål",
       "householdAsk": "Nästa fråga: vilka ska bo där, och hur många är de?",
@@ -1653,6 +1665,12 @@
       "why_moneyPriority": "Därför frågar jag: det avgör om jag lutar åt det billigaste, den bästa bostaden eller det tryggaste valet.",
       "moneyBest": "Bästa bostaden inom budget",
       "ob": {
+        "review": {
+          "confirm": "Se kundens matchningar"
+        },
+        "summary": {
+          "confirm": "Se kundens matchningar"
+        },
         "clarify": {
           "budget": {
             "question": "Vad har kunden för budget?"

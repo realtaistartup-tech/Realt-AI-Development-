@@ -497,6 +497,7 @@
         "schoolsLow": "Schools nearby rated {rating}/10",
         "lifestyleOk": "Matches your lifestyle wishes",
         "lifestyleLow": "Doesn't match your lifestyle wishes",
+        "lifestyleSome": "Matches {matched} of {total} lifestyle wishes",
         "missingMustHave": "Doesn't have {item}, which you listed as a must-have"
       },
       "contextBuy": "Buying in {place}",
@@ -617,6 +618,11 @@
         "shareTitle": "Your home report"
       },
       "sharedFrom": "Report from {office}. The link works until {date}.",
+      "sharedPrivacy": {
+        "title": "About your data",
+        "text": "This report was made by {office} with Realt AI, based on what you told the agent. {office} is responsible for your data, and Realt AI only processes it to show you this report. It can only be opened with this link and is deleted after 30 days. If you want it removed sooner, or have questions about your data, contact your agent."
+      },
+      "disclaimerBroker": "Realt AI is decision support, not financial or legal advice. Check important details with the agent before you decide.",
       "perMonth": "{price} a month",
       "commuteNoWorkplace": "No workplace or school given, so commute isn't counted",
       "question": {
@@ -1575,12 +1581,18 @@
       "error_tooMany": "Too many attempts. Wait a minute and try again.",
       "error_unavailable": "Sign-in isn't available right now.",
       "error_generic": "Something went wrong. Please try again.",
+      "privacy": "The chat is stored in your browser. A report you share is stored with us in the EU for 30 days. Never enter personal identity numbers or health details. We never sell your clients' data or train AI on it.",
       "help": "No code yet? Contact Realt AI and we'll help you.",
       "back": "To Realt AI for home seekers"
     },
     "broker": {
       "disclaimer": "Realt AI can make mistakes. Check important details before your client decides on a home.",
       "summaryIntro": "Thanks! Here's what I understood about the client. Check it and adjust anything before I search your listings.",
+      "profile_reason": "Why the client is moving",
+      "checklistTitle": "Before the client decides",
+      "checklistIntro": "Things worth checking for any home the client is seriously considering. I'll help you with them for each match.",
+      "checkBuy5": "Make sure the client has a loan promise before bidding and work out how a higher interest rate would affect them.",
+      "checkAll2": "Try the commute at the time the client would actually travel.",
       "situationTitle": "The client's situation",
       "profileTitle": "The client's life and wishes",
       "householdAsk": "Next, who will live there, and how many are they?",
@@ -1653,6 +1665,12 @@
       "why_moneyPriority": "Why I ask: it decides whether I lean towards the cheapest option, the best home, or the safest choice.",
       "moneyBest": "Best home within budget",
       "ob": {
+        "review": {
+          "confirm": "See the client's matches"
+        },
+        "summary": {
+          "confirm": "See the client's matches"
+        },
         "clarify": {
           "budget": {
             "question": "What's the client's budget range?"

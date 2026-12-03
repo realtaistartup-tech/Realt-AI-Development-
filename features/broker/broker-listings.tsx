@@ -395,7 +395,8 @@ function ListingCard({
   const numberLocale = locale === "sv" ? "sv-SE" : "en-GB";
   const money = new Intl.NumberFormat(numberLocale, { maximumFractionDigits: 0 });
   const area = new Intl.NumberFormat(numberLocale, { maximumFractionDigits: 1 }).format(listing.areaSqm);
-  const place = [listing.area, listing.city].filter(Boolean).join(", ");
+  const sameAsCity = listing.area.trim().toLowerCase() === listing.city.trim().toLowerCase();
+  const place = [sameAsCity ? "" : listing.area, listing.city].filter(Boolean).join(", ");
 
   return (
     <li

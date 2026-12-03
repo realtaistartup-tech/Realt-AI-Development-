@@ -24,6 +24,7 @@ const SYNONYMS: Record<string, readonly string[]> = {
   suburban: ["förort"],
   walkable: ["gångavstånd", "nära till det mesta", "gångavstånd till det mesta"],
   nightlife: ["nöjesliv"],
+  "pet-friendly": ["husdjur", "djurvänligt", "djurvänlig", "hund", "katt", "pets", "pet friendly", "pet"],
 };
 
 const LOOKUP = new Map<string, string>();

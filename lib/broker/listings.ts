@@ -230,7 +230,10 @@ export function listingToProperty(listing: BrokerListing, office: BrokerOfficeIn
     id: listing.id,
     title: listing.title,
     address: listing.address,
-    city: listing.area ? `${listing.area}, ${listing.city}` : listing.city,
+    city:
+      listing.area && listing.area.trim().toLowerCase() !== listing.city.trim().toLowerCase()
+        ? `${listing.area}, ${listing.city}`
+        : listing.city,
     latitude: listing.latitude ?? undefined,
     longitude: listing.longitude ?? undefined,
     price: listing.price,

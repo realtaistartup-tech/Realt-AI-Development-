@@ -149,6 +149,7 @@ function BrokerLogin({ onSignedIn }: { onSignedIn: (office: BrokerOfficeInfo) =>
         </form>
 
         <p className="mt-4 text-center text-xs text-muted-foreground">{t("help")}</p>
+        <p className="mt-3 text-center text-xs leading-relaxed text-muted-foreground">{t("privacy")}</p>
         <div className="mt-4 border-t border-border pt-4 text-center">
           <Link href="/assistant" className="text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">
             {t("back")}

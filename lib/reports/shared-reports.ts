@@ -48,6 +48,20 @@ function toShared(row: Row): SharedReport {
 const globalStore = globalThis as typeof globalThis & { __realtSharedReports?: Map<string, SharedReport> };
 const memory = (globalStore.__realtSharedReports ??= new Map<string, SharedReport>());
 
+/** Deletes every shared report whose link has expired. Never throws: a failed clean-up is retried next time. */
+export async function deleteExpiredSharedReports(): Promise<void> {
+  const now = Date.now();
+  if (!isSupabaseConfigured()) {
+    for (const [id, shared] of memory) if (new Date(shared.expiresAt).getTime() < now) memory.delete(id);
+    return;
+  }
+  try {
+    await getSupabaseClient().from(TABLE).delete().lt("expires_at", new Date(now).toISOString());
+  } catch {
+    // Ignored on purpose; see above.
+  }
+}
+
 /** Saves a report for sharing and returns its id (the secret part of the link). */
 export async function saveSharedReport(input: Omit<SharedReport, "id" | "createdAt" | "expiresAt">): Promise<SharedReport> {
   if (!isSupabaseConfigured()) {
@@ -90,6 +104,11 @@ export async function getSharedReport(id: string): Promise<SharedReport | null> 
           return data ? toShared(data) : null;
         })
     : (memory.get(id) ?? null);
-  if (!found || new Date(found.expiresAt).getTime() < Date.now()) return null;
+  if (!found) return null;
+  if (new Date(found.expiresAt).getTime() < Date.now()) {
+    // Expired: remove it now rather than keep a client's answers longer than promised.
+    await deleteExpiredSharedReports();
+    return null;
+  }
   return found;
 }

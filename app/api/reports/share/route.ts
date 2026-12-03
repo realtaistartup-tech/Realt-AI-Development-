@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 
 import { brokerFromRequest } from "@/lib/broker/session";
 import { checkRateLimit, getClientKey } from "@/lib/rate-limit";
-import { saveSharedReport } from "@/lib/reports/shared-reports";
+import { deleteExpiredSharedReports, saveSharedReport } from "@/lib/reports/shared-reports";
 import { shareReportRequestSchema } from "@/lib/validation";
 import { recommend } from "@/services/report/recommend";
 
@@ -39,6 +39,8 @@ export async function POST(request: Request) {
       context: { ...parsed.data.context, audience: "broker" },
       locale: parsed.data.locale,
     });
+    // Each new share also clears out expired ones, so no report outlives its 30 days by much.
+    await deleteExpiredSharedReports();
     return NextResponse.json({ id: shared.id, expiresAt: shared.expiresAt }, { status: 201 });
   } catch {
     return NextResponse.json({ error: "generic" }, { status: 500 });
