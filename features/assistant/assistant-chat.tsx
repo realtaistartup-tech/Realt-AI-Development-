@@ -992,9 +992,13 @@ export function AssistantChat({
   async function submitHousehold(household: { kind: HouseholdKind; people: number | null }, raw: string) {
     const chat = active;
     if (!chat || isSending) return;
+    // Realt AI Work: every chat starts as "Köpa i <town>"; name it after the client instead, so chats can be told apart.
+    const defaultTitle = isBroker && office ? ta("titleBuy", { place: office.city }) : null;
+    const clientTitle = (current: string) => (defaultTitle && current === defaultTitle ? raw.trim().slice(0, 48) : current);
     if (household.kind === "family" && household.people === null) {
       patchChat(chat.id, (c) => ({
         ...c,
+        title: clientTitle(c.title),
         householdKind: "family",
         householdSize: null,
         userTexts: [...c.userTexts, `Who will live there: ${raw}`],
@@ -1006,6 +1010,7 @@ export function AssistantChat({
     const needsRooms = household.kind !== "alone";
     patchChat(chat.id, (c) => ({
       ...c,
+      title: clientTitle(c.title),
       householdKind: household.kind,
       householdSize: household.people,
       intake: needsRooms ? "rooms" : "budget",
@@ -1269,7 +1274,7 @@ export function AssistantChat({
     patchChat(chat.id, (c) => ({
       ...c,
       title:
-        tenure && place.place
+        tenure && place.place && !isBroker
           ? ta(tenure === "rent" ? "titleRent" : "titleBuy", { place: place.place })
           : c.title || text.slice(0, 48),
       location,

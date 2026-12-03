@@ -334,7 +334,7 @@ export function BrokerListingsManager() {
                 </Button>
               </div>
             ) : (
-              <ul className="mt-8 grid gap-4 md:grid-cols-2">
+              <ul className="mt-8 grid grid-cols-1 gap-4 md:grid-cols-2">
                 {listings.map((listing) => (
                   <ListingCard
                     key={listing.id}
@@ -400,7 +400,7 @@ function ListingCard({
   return (
     <li
       className={cn(
-        "flex flex-col rounded-2xl border border-border bg-card p-5 text-card-foreground shadow-sm",
+        "flex min-w-0 flex-col rounded-2xl border border-border bg-card p-5 text-card-foreground shadow-sm",
         !listing.published && "opacity-70",
       )}
     >

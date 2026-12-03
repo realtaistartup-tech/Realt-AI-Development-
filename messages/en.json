@@ -1579,6 +1579,7 @@
       "back": "To Realt AI for home seekers"
     },
     "broker": {
+      "disclaimer": "Realt AI can make mistakes. Check important details before your client decides on a home.",
       "summaryIntro": "Thanks! Here's what I understood about the client. Check it and adjust anything before I search your listings.",
       "situationTitle": "The client's situation",
       "profileTitle": "The client's life and wishes",

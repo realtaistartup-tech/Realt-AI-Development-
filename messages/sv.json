@@ -1579,6 +1579,7 @@
       "back": "Till Realt AI för bostadssökare"
     },
     "broker": {
+      "disclaimer": "Realt AI kan göra fel. Kontrollera viktiga uppgifter innan kunden fattar sitt bostadsbeslut.",
       "summaryIntro": "Tack! Så här har jag förstått kunden. Kontrollera och justera innan jag letar bland era bostäder.",
       "situationTitle": "Kundens situation",
       "profileTitle": "Kundens liv och önskemål",
