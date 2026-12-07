@@ -1,3 +1,5 @@
+import type { HomeType } from "@/lib/home-type";
+
 import type { CommuteMode, HousingIntent } from "./priorities";
 
 export interface Property {
@@ -11,6 +13,8 @@ export interface Property {
   /** SEK */
   price: number;
   listingType?: HousingIntent;
+  /** House, apartment or townhouse, when the agency has said. */
+  propertyType?: HomeType;
   bedrooms: number;
   bathrooms: number;
   /** Square meters */

@@ -15,7 +15,7 @@ const FULLY_CONFIRMED: PriorityConfidence = { budget: true, commute: true, space
  * around) the place they named.
  */
 export async function recommend(input: RecommendationRequest, office: BrokerOfficeInfo | null): Promise<DecisionReport> {
-  const { priorities, confidence, place, scope, commuteKnown } = input;
+  const { priorities, confidence, place, scope, commuteKnown, homeType } = input;
   let properties = await getPropertyRepository().listAll();
   let noneInArea = false;
 
@@ -23,7 +23,11 @@ export async function recommend(input: RecommendationRequest, office: BrokerOffi
     const own = (await listListings(office.id))
       .filter((listing) => listing.published)
       .map((listing) => listingToProperty(listing, office));
-    properties = [...own, ...properties.filter((property) => property.officeId === office.id)];
+    const all = [...own, ...properties.filter((property) => property.officeId === office.id)];
+    // The client asked for one kind of home: leave out the other kinds (homes with no kind set stay).
+    // If the agency has none of that kind, show everything rather than an empty report.
+    const sameKind = homeType ? all.filter((property) => !property.propertyType || property.propertyType === homeType) : all;
+    properties = sameKind.length > 0 ? sameKind : all;
   } else if (place) {
     properties = properties.filter((property) => matchesPlace(property, place, scope));
     noneInArea = properties.length === 0;

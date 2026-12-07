@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 
+import type { HomeType } from "@/lib/home-type";
 import type { Property } from "@/types";
 import type { BrokerOfficeInfo } from "@/types/broker";
 import type { BrokerListing, BrokerListingInput } from "@/types/broker-listing";
@@ -10,7 +11,7 @@ const TABLE = "broker_listings";
 export const MAX_LISTINGS_PER_OFFICE = 500;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const COLUMNS =
-  "id, office_id, title, address, area, city, latitude, longitude, price, bedrooms, bathrooms, area_sqm, year_built, amenities, lifestyle_tags, description, photos, listing_url, published, created_at, updated_at";
+  "id, office_id, title, address, area, city, latitude, longitude, price, bedrooms, bathrooms, area_sqm, year_built, property_type, amenities, lifestyle_tags, description, photos, listing_url, published, created_at, updated_at";
 
 type ListingRow = {
   id: string;
@@ -26,6 +27,7 @@ type ListingRow = {
   bathrooms: number;
   area_sqm: number | string;
   year_built: number | null;
+  property_type: HomeType | null;
   amenities: string[];
   lifestyle_tags: string[];
   description: string;
@@ -53,6 +55,7 @@ function toListing(row: ListingRow): BrokerListing {
     bathrooms: row.bathrooms,
     areaSqm: Number(row.area_sqm),
     yearBuilt: row.year_built,
+    propertyType: row.property_type,
     amenities: row.amenities,
     lifestyleTags: row.lifestyle_tags,
     description: row.description,
@@ -80,6 +83,7 @@ function toRow(input: ListingChanges): Partial<ListingRow> {
   if (input.bathrooms !== undefined) row.bathrooms = input.bathrooms;
   if (input.areaSqm !== undefined) row.area_sqm = input.areaSqm;
   if (input.yearBuilt !== undefined) row.year_built = input.yearBuilt;
+  if (input.propertyType !== undefined) row.property_type = input.propertyType;
   if (input.amenities !== undefined) row.amenities = input.amenities;
   if (input.lifestyleTags !== undefined) row.lifestyle_tags = input.lifestyleTags;
   if (input.description !== undefined) row.description = input.description;
@@ -105,7 +109,7 @@ function usesMemory(officeId: string): boolean {
 
 /** Homes saved before a field existed (e.g. photos) get its empty value. */
 function withDefaults(listing: BrokerListing): BrokerListing {
-  return { ...listing, photos: listing.photos ?? [] };
+  return { ...listing, photos: listing.photos ?? [], propertyType: listing.propertyType ?? null };
 }
 
 function memoryList(officeId: string): BrokerListing[] {
@@ -245,6 +249,7 @@ export function listingToProperty(listing: BrokerListing, office: BrokerOfficeIn
     amenities: listing.amenities,
     lifestyleTags: listing.lifestyleTags,
     yearBuilt: listing.yearBuilt ?? undefined,
+    propertyType: listing.propertyType ?? undefined,
     imageUrl: listing.photos[0] ?? "",
     photos: listing.photos,
     description: listing.description,

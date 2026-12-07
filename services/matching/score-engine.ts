@@ -1,7 +1,7 @@
 import type { MatchFactor, MatchResult, Property, UserPriorities } from "@/types";
 import { CRITICAL_IMPORTANCE } from "@/types";
 import { formatArea, formatPrice } from "@/lib/format";
-import { canonicalTag } from "@/lib/tag-match";
+import { canonicalTag, canonicalTagsWithImplied } from "@/lib/tag-match";
 import { clampScore, getImportance } from "./priority-helpers";
 
 export { detectPriorityConflicts } from "./conflict-detection";
@@ -333,7 +333,8 @@ export function scoreProperty(
 
   const mustHaves = cleanList(priorities.mustHaves);
   // A must-have can be a feature ("garden") or an area quality ("quiet").
-  const propertyAmenities = [...property.amenities, ...property.lifestyleTags].map(normalize);
+  // A garage also counts as parking, so "must have parking" is met by a home with a garage.
+  const propertyAmenities = canonicalTagsWithImplied([...property.amenities, ...property.lifestyleTags]);
 
   const missedMustHaves = mustHaves.filter(
     (item) => !propertyAmenities.includes(normalize(item)),

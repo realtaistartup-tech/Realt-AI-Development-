@@ -12,7 +12,8 @@ import { PrintExpandDetails } from "@/components/print-expand-details";
 import { loadPriorities, loadReportContext, type ReportContext } from "@/hooks/use-priorities-store";
 import type { RecommendationRequest } from "@/lib/validation";
 import { formatArea, formatPrice } from "@/lib/format";
-import { canonicalTag } from "@/lib/tag-match";
+import { checksForHomeType, conflictApplies, homeTypeFromAnswer } from "@/lib/home-type";
+import { canonicalTag, canonicalTagsWithImplied } from "@/lib/tag-match";
 import { cn } from "@/lib/utils";
 import type {
   DecisionReport as DecisionReportData,
@@ -205,7 +206,7 @@ export function conflictText(conflict: PriorityConflict, tr: Translate) {
 
 /** Must-haves the home lacks (same rule as the scoring engine). */
 function missedMustHaves(m: MatchResult, p: UserPriorities): string[] {
-  const has = [...m.property.amenities, ...m.property.lifestyleTags].map(canonicalTag);
+  const has = canonicalTagsWithImplied([...m.property.amenities, ...m.property.lifestyleTags]);
   return p.mustHaves.filter((item) => item.trim() && !has.includes(canonicalTag(item)));
 }
 
@@ -287,6 +288,7 @@ function reportRequest(): { request: RecommendationRequest; context: ReportConte
       place: reportContext?.audience === "broker" ? undefined : reportContext?.place,
       scope: reportContext?.scope,
       commuteKnown: Boolean(reportContext?.profile?.work || reportContext?.profile?.workAddress),
+      homeType: homeTypeFromAnswer(reportContext?.profile?.housing),
     },
   };
 }
@@ -353,7 +355,7 @@ export function DecisionReport({ shared }: { shared?: SharedReportView } = {}) {
 
   const checks = useMemo(() => {
     const tenure = context?.tenure ?? (state.status === "ready" ? state.report.priorities.housingIntent : undefined);
-    const base = tenure === "rent" ? RENT_CHECKS : tenure === "buy" ? BUY_CHECKS : [];
+    const base = tenure === "rent" ? RENT_CHECKS : tenure === "buy" ? checksForHomeType(BUY_CHECKS, homeTypeFromAnswer(context?.profile?.housing)) : [];
     return [...base, ...ALL_CHECKS] as string[];
   }, [context, state]);
 
@@ -427,7 +429,15 @@ export function DecisionReport({ shared }: { shared?: SharedReportView } = {}) {
   const scoredCategories = new Set(
     report.topMatches.flatMap((m) => m.factors.filter((factor) => factor.weight > 0).map((factor) => factor.category)),
   );
-  const conflicts = report.conflicts.map((conflict) => ({ conflict, text: conflictText(conflict, trLoose) }));
+  const homeType = homeTypeFromAnswer(context?.profile?.housing);
+  const conflicts = report.conflicts
+    .filter((conflict) => conflictApplies(conflict.id, homeType, tenure))
+    .map((conflict) => ({ conflict, text: conflictText(conflict, trLoose) }));
+  // Must-haves come from the reading step in English ("parking"): show them in the reader's language.
+  const tagLabel = (item: string) => {
+    const key = `tags.${canonicalTag(item).replace(/\s+/g, "-")}`;
+    return ta.has(key as never) ? ta(key as never) : item;
+  };
   const bestFactors = best ? best.factors.filter((f) => f.weight > 0) : [];
   const appreciate = best
     ? bestFactors
@@ -437,7 +447,7 @@ export function DecisionReport({ shared }: { shared?: SharedReportView } = {}) {
   const regret = best
     ? [
         ...bestFactors.filter((f) => f.isRisk).map((f) => `${factorLine(best, f, priorities, trLoose, modeLabel)}. ${tr(`frame.regret.${f.category}`)}`),
-        ...missedMustHaves(best, priorities).map((item) => tr("f.missingMustHave", { item })),
+        ...missedMustHaves(best, priorities).map((item) => tr("f.missingMustHave", { item: tagLabel(item) })),
       ]
     : [];
   const openQuestions = [

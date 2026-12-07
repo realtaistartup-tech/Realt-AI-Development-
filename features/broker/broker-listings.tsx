@@ -11,6 +11,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { WorkLockup } from "@/features/assistant/work-intro";
 import { Link } from "@/i18n/navigation";
+import { HOME_TYPES, type HomeType } from "@/lib/home-type";
 import { cn } from "@/lib/utils";
 import type { BrokerOfficeInfo } from "@/types/broker";
 import type { BrokerListing, BrokerListingInput } from "@/types/broker-listing";
@@ -60,6 +61,7 @@ type Draft = {
   bathrooms: string;
   areaSqm: string;
   yearBuilt: string;
+  propertyType: HomeType | null;
   description: string;
   listingUrl: string;
   amenities: string[];
@@ -85,6 +87,7 @@ function emptyDraft(city: string): Draft {
     bathrooms: "1",
     areaSqm: "",
     yearBuilt: "",
+    propertyType: null,
     description: "",
     listingUrl: "",
     amenities: [],
@@ -104,6 +107,7 @@ function draftFrom(listing: BrokerListing, decimalComma: boolean): Draft {
     bathrooms: String(listing.bathrooms),
     areaSqm: decimalComma ? String(listing.areaSqm).replace(".", ",") : String(listing.areaSqm),
     yearBuilt: listing.yearBuilt === null ? "" : String(listing.yearBuilt),
+    propertyType: listing.propertyType ?? null,
     description: listing.description,
     listingUrl: listing.listingUrl ?? "",
     amenities: listing.amenities,
@@ -153,6 +157,7 @@ function toInput(draft: Draft): { ok: true; input: BrokerListingInput } | { ok: 
       bathrooms,
       areaSqm: Math.round(areaSqm * 10) / 10,
       yearBuilt,
+      propertyType: draft.propertyType,
       amenities: draft.amenities,
       lifestyleTags: draft.lifestyleTags,
       description: draft.description.trim(),
@@ -431,6 +436,7 @@ function ListingCard({
 
       <p className="mt-4 text-xl font-semibold">{t("price", { price: money.format(listing.price) })}</p>
       <p className="mt-1 text-sm text-muted-foreground">
+        {listing.propertyType && `${t(`types.${listing.propertyType}`)} · `}
         {t("facts", { bedrooms: listing.bedrooms, bathrooms: listing.bathrooms, area })}
         {listing.yearBuilt !== null && ` · ${t("built", { year: listing.yearBuilt })}`}
       </p>
@@ -678,6 +684,23 @@ function ListingDialog({
               />
             </div>
           </div>
+
+          <fieldset className="space-y-2">
+            <legend className="text-sm font-medium">{t("fields.propertyType")}</legend>
+            <div className="flex flex-wrap gap-2">
+              {HOME_TYPES.map((value) => (
+                <button
+                  key={value}
+                  type="button"
+                  aria-pressed={draft.propertyType === value}
+                  onClick={() => set("propertyType", draft.propertyType === value ? null : value)}
+                  className={chipClass(draft.propertyType === value)}
+                >
+                  {t(`types.${value}`)}
+                </button>
+              ))}
+            </div>
+          </fieldset>
 
           <fieldset className="space-y-2">
             <legend className="text-sm font-medium">{t("fields.amenities")}</legend>

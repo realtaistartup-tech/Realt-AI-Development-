@@ -1,3 +1,5 @@
+import type { HomeType } from "@/lib/home-type";
+
 /** A home for sale that a Realt AI Work agency has added itself. */
 export interface BrokerListing {
   id: string;
@@ -16,6 +18,8 @@ export interface BrokerListing {
   /** Square metres. */
   areaSqm: number;
   yearBuilt: number | null;
+  /** House, apartment or townhouse. Null when not given (homes saved before the field existed). */
+  propertyType?: HomeType | null;
   amenities: string[];
   lifestyleTags: string[];
   description: string;

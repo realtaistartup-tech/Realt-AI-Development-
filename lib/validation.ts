@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+import { HOME_TYPES } from "@/lib/home-type";
+
 import type { PriorityConfidence } from "@/types";
 
 const MAX_LIST_ITEMS = 10;
@@ -66,6 +68,8 @@ export const recommendationRequestSchema = z.object({
   scope: z.enum(["only", "nearby", "wider"]).optional(),
   // False when no workplace was given, so commute is left out of the scoring.
   commuteKnown: z.boolean().optional(),
+  // Realt AI Work: the kind of home the client asked for. Homes of another kind are left out.
+  homeType: z.enum(HOME_TYPES).optional(),
 });
 
 export type RecommendationRequest = z.infer<typeof recommendationRequestSchema>;

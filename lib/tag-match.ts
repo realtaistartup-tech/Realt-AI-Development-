@@ -38,3 +38,15 @@ export function canonicalTag(value: string): string {
   const cleaned = value.normalize("NFC").trim().toLocaleLowerCase("sv").replace(/\s+/g, " ");
   return LOOKUP.get(cleaned) ?? cleaned;
 }
+
+/** Features that come with another one: a garage or a carport is also a parking space. */
+const IMPLIED: Record<string, readonly string[]> = {
+  garage: ["parking"],
+  carport: ["parking"],
+};
+
+/** A home's features in canonical form, plus what they imply (garage → parking). */
+export function canonicalTagsWithImplied(tags: readonly string[]): string[] {
+  const canonical = tags.map(canonicalTag);
+  return [...new Set([...canonical, ...canonical.flatMap((tag) => IMPLIED[tag] ?? [])])];
+}

@@ -35,6 +35,7 @@ import type { PriorityConfidence, PriorityFieldKey, UserPriorities } from "@/typ
 import type { BrokerOfficeInfo } from "@/types/broker";
 import { PriorityReviewForm } from "@/features/onboarding/priority-review-form";
 import { conflictText, type Translate } from "@/features/recommendations/decision-report";
+import { checksForHomeType, conflictApplies, homeTypeFromAnswer, type HomeType } from "@/lib/home-type";
 
 type Category = UserPriorities["weights"][number]["category"];
 type Stage = "chatting" | "review" | "editing";
@@ -220,6 +221,8 @@ type StepContext = {
   /** Answers to "network" and "work"; their address follow-ups are only asked when these were answered. */
   network?: string;
   work?: string;
+  /** Realt AI Work asks the home type among the first three questions, so it is not asked again later. */
+  housingAsked?: boolean;
 };
 
 /** An answer that says there is nothing to add ("no", "none", "nej", "inga"). */
@@ -228,6 +231,7 @@ function isNoAnswer(text: string | undefined): boolean {
 }
 
 function stepApplies(step: ExtraStep, ctx: StepContext): boolean {
+  if (step === "housing") return !ctx.housingAsked;
   if (step === "networkAddress") return !isNoAnswer(ctx.network);
   if (step === "workAddress") return !isNoAnswer(ctx.work);
   if (step === "schools") return ctx.householdKind === "family";
@@ -254,9 +258,11 @@ const SECTION_KEYS = ["sectionBasics", "sectionLife", "sectionHome", "sectionTim
 const SKIP_KEY = "skipQuestion";
 
 /** Which part of the conversation a chat is in (0-4), or null once it is summarised. */
-function sectionOf(chat: { intake?: string; stage?: string }): number | null {
+function sectionOf(chat: { intake?: string; stage?: string; householdKind?: HouseholdKind | null }): number | null {
   if (chat.stage && chat.stage !== "chatting") return null;
   const step = chat.intake;
+  // Realt AI Work asks the home type before the household: still part of the basics.
+  if (step === "housing" && !chat.householdKind) return 0;
   if (step && step !== "done") {
     if ((LIFE_STEPS as readonly string[]).includes(step)) return 1;
     if ((HOME_STEPS as readonly string[]).includes(step)) return 2;
@@ -539,22 +545,14 @@ export function AssistantChat({
     return taBase.has(key as never) ? taBase(key as never) : prettyTag(tag);
   }
 
-  /** Agencies skip "where" and "rent or buy": the town is theirs and they only sell homes. */
+  /**
+   * Agencies start with the three questions that decide the most: where the
+   * client wants to live, rent or buy, and what kind of home. The search area
+   * is always the place and its surroundings, so that question is skipped.
+   */
   function freshChat(): Chat {
     if (!isBroker || !office) return createChat();
-    return createChat({
-      title: ta("titleBuy", { place: office.city }),
-      intake: "household",
-      location: office.city,
-      primaryPlace: office.city,
-      tenure: "buy",
-      scope: "nearby",
-      userTexts: [
-        `Where I want to live: ${office.city}`,
-        "I want to buy",
-        `Search in ${office.city} and nearby areas`,
-      ],
-    });
+    return createChat({ scope: "nearby" });
   }
   const locale = useLocale();
   /** null = not known yet, false = no AI key on the server (use the built-in flow). */
@@ -946,7 +944,7 @@ export function AssistantChat({
       ...c,
       title: ta(kind === "rent" ? "titleRent" : "titleBuy", { place }),
       tenure: kind,
-      intake: "scope",
+      intake: isBroker ? "housing" : "scope",
       userTexts: [...c.userTexts, kind === "rent" ? "I want to rent" : "I want to buy"],
       messages: [
         ...c.messages,
@@ -961,6 +959,10 @@ export function AssistantChat({
       1200,
       [ta("stepReading"), ta("stepPlace", { place })],
     );
+    if (isBroker) {
+      await assistantSays(chat.id, { ns: "assistant", key: "ask_housing" }, 700);
+      return;
+    }
     await assistantSays(chat.id, { ns: "assistant", key: "scopeAsk", params: { area } }, 1000, [
       ta("stepAreas", { area }),
     ]);
@@ -996,8 +998,9 @@ export function AssistantChat({
     const chat = active;
     if (!chat || isSending) return;
     // Realt AI Work: every chat starts as "Köpa i <town>"; name it after the client instead, so chats can be told apart.
-    const defaultTitle = isBroker && office ? ta("titleBuy", { place: office.city }) : null;
-    const clientTitle = (current: string) => (defaultTitle && current === defaultTitle ? raw.trim().slice(0, 48) : current);
+    const { place } = placeFor(chat);
+    const defaultTitles = isBroker ? [ta("titleBuy", { place }), ta("titleRent", { place }), chat.location ?? ""] : [];
+    const clientTitle = (current: string) => (defaultTitles.includes(current) ? raw.trim().slice(0, 48) : current);
     if (household.kind === "family" && household.people === null) {
       patchChat(chat.id, (c) => ({
         ...c,
@@ -1057,14 +1060,23 @@ export function AssistantChat({
     tenure?: "rent" | "buy",
     texts?: string[],
     asked?: PriorityFieldKey[],
+    homeType?: HomeType,
   ) {
     if (step === "budget") {
       await assistantSays(chatId, { ns: "assistant", key: tenure === "buy" ? "budgetBuy" : "budgetRent" }, 700);
     } else if (isExtraStep(step)) {
       const intro =
-        step === LIFE_STEPS[0] ? "sectionIntroLife" : step === HOME_STEPS[0] ? "sectionIntroHome" : step === TIMING_STEPS[0] ? "sectionIntroTiming" : null;
+        step === LIFE_STEPS[0]
+          ? "sectionIntroLife"
+          : step === (isBroker ? HOME_STEPS[1] : HOME_STEPS[0])
+            ? "sectionIntroHome"
+            : step === TIMING_STEPS[0]
+              ? "sectionIntroTiming"
+              : null;
       if (intro) await assistantSays(chatId, { ns: "assistant", key: intro }, 500);
-      await assistantSays(chatId, { ns: "assistant", key: `ask_${step}` }, 700);
+      // Floors and lifts mean nothing for a house: ask those two questions without them.
+      const houseVariant = homeType === "house" && (step === "environment" || step === "accessibility");
+      await assistantSays(chatId, { ns: "assistant", key: houseVariant ? `ask_${step}_house` : `ask_${step}` }, 700);
     } else if (texts) {
       await finishIntake(chatId, texts, asked ?? []);
     }
@@ -1116,7 +1128,7 @@ export function AssistantChat({
   /** Budget, asked right after the basics because it decides the most. */
   async function answerBudget(chat: Chat, text: string) {
     const skipped = text === ta(SKIP_KEY);
-    const firstLife = nextExtraStep(null, { tenure: chat.tenure, householdKind: chat.householdKind });
+    const firstLife = nextExtraStep(null, { tenure: chat.tenure, householdKind: chat.householdKind, housingAsked: isBroker });
     const texts = skipped ? chat.userTexts : [...chat.userTexts, `Budget: ${text}`];
     patchChat(chat.id, (c) => ({
       ...c,
@@ -1161,8 +1173,11 @@ export function AssistantChat({
       transport: step === "transport" ? text : chat.profile?.transport,
       network: step === "network" ? answer : chat.profile?.network,
       work: step === "work" ? answer : chat.profile?.work,
+      housingAsked: isBroker,
     };
-    const next = nextExtraStep(step, ctx);
+    // Realt AI Work: the home type is the third opening question; the household comes next.
+    const early = isBroker && step === "housing" && !chat.householdKind;
+    const next = early ? "household" : nextExtraStep(step, ctx);
     const negative = step === "pets" && /^\s*(no|none|nope|nej|inga|nothing|inget)\b/i.test(text);
     const line = skipped ? null : negative ? "Animals at home: none" : `${EXTRA_LABEL[step]}: ${text}`;
     const texts = line ? [...chat.userTexts, line] : chat.userTexts;
@@ -1175,7 +1190,12 @@ export function AssistantChat({
     }));
     const ackKey = skipped ? "extraAckSkip" : `extraAck${(EXTRA_STEPS.indexOf(step) % 6) + 1}`;
     await assistantSays(chat.id, { ns: "assistant", key: ackKey }, 600);
-    await askStep(chat.id, next, chat.tenure, texts, chat.askedFields);
+    if (early) {
+      await assistantSays(chat.id, { ns: "assistant", key: "householdAsk" }, 700);
+      return;
+    }
+    const housing = step === "housing" ? answer : chat.profile?.housing;
+    await askStep(chat.id, next, chat.tenure, texts, chat.askedFields, homeTypeFromAnswer(housing));
   }
 
   /** Changes one answer from the summary and re-reads the priorities. */
@@ -1508,7 +1528,12 @@ export function AssistantChat({
   const priorities = active?.priorities ?? null;
   const confidence = active?.confidence ?? null;
   const showResults = (active?.stage === "review" || active?.stage === "editing") && priorities && confidence;
-  const conflicts = showResults && priorities ? detectPriorityConflicts(priorities) : [];
+  const conflicts =
+    showResults && priorities
+      ? detectPriorityConflicts(priorities).filter((conflict) =>
+          conflictApplies(conflict.id, homeTypeFromAnswer(active?.profile?.housing), active?.tenure),
+        )
+      : [];
   const topWeights = priorities
     ? priorities.weights.filter((weight) => weight.importance >= 5).map((weight) => categoryLabel(weight.category))
     : [];
@@ -1852,7 +1877,13 @@ export function AssistantChat({
 
                 {(isExtraStep(active?.intake) || active?.intake === "budget") && !isSending && (
                   <div className="flex flex-wrap gap-2">
-                    {[...(isExtraStep(active?.intake) ? (EXTRA_CHIPS[active.intake] ?? []) : []), SKIP_KEY].map((key) => (
+                    {[
+                      ...(isExtraStep(active?.intake) ? (EXTRA_CHIPS[active.intake] ?? []) : []).filter(
+                        // "High up" and "needs a lift" mean nothing for a house.
+                        (key) => !(homeTypeFromAnswer(active?.profile?.housing) === "house" && (key === "envHigh" || key === "accElevator")),
+                      ),
+                      SKIP_KEY,
+                    ].map((key) => (
                       <Button
                         key={key}
                         variant={key === "skipQuestion" ? "ghost" : "outline"}
@@ -1932,6 +1963,10 @@ export function AssistantChat({
                         {ta("situationTitle")}
                       </h2>
                       <div className="flex flex-wrap gap-2">
+                        {active?.tenure && active.location && (
+                          <Chip>{ta(active.tenure === "rent" ? "titleRent" : "titleBuy", { place: placeFor(active).place })}</Chip>
+                        )}
+                        {active?.profile?.housing && <Chip>{active.profile.housing}</Chip>}
                         <Chip>
                           {onlyMaxBudget(priorities)
                             ? ta(active?.tenure === "rent" ? "budgetUpToMonth" : "budgetUpTo", { max: formatKr(priorities.budgetMax) })
@@ -2039,7 +2074,10 @@ export function AssistantChat({
                         {(active?.tenure === "rent"
                           ? (["checkRent1", "checkRent2", "checkRent3", "checkRent4", "checkRent5"] as const)
                           : active?.tenure === "buy"
-                            ? (["checkBuy1", "checkBuy2", "checkBuy3", "checkBuy4", "checkBuy5", "checkBuy6"] as const)
+                            ? checksForHomeType(
+                                ["checkBuy1", "checkBuy2", "checkBuy3", "checkBuy4", "checkBuy5", "checkBuy6"] as const,
+                                homeTypeFromAnswer(active?.profile?.housing),
+                              )
                             : ([] as const)
                         )
                           .concat(["checkAll1", "checkAll2", "checkAll3"] as never)

@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+import { HOME_TYPES } from "@/lib/home-type";
+
 const text = (max: number) => z.string().trim().max(max);
 const tag = z.string().trim().min(1).max(40);
 const httpsUrl = z
@@ -25,6 +27,7 @@ export const brokerListingInputSchema = z.object({
   bathrooms: z.number().int().min(0).max(20),
   areaSqm: z.number().positive().max(10_000),
   yearBuilt: z.number().int().min(1200).max(2100).nullable().default(null),
+  propertyType: z.enum(HOME_TYPES).nullable().default(null),
   amenities: z.array(tag).max(40).default([]),
   lifestyleTags: z.array(tag).max(20).default([]),
   description: text(4000).default(""),
