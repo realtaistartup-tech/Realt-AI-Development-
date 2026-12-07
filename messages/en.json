@@ -1731,6 +1731,12 @@
       "languageHint": "Switch to Swedish or English to suit the client. The whole chat and the AI change language right away."
     },
     "tags": {
+      "dishwasher": "Dishwasher",
+      "washing-machine": "Washing machine",
+      "storage-unit": "Storage unit",
+      "fireplace": "Fireplace",
+      "garage": "Garage",
+      "pet-friendly": "Pet-friendly",
       "quiet": "Quiet",
       "walkable": "Walkable",
       "family-friendly": "Family-friendly",

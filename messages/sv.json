@@ -1378,7 +1378,7 @@
     "profileSave": "Spara",
     "profileEdit": "Ändra {field}",
     "why_budget": "Därför frågar jag: budgeten avgör vilka områden och bostäder som är realistiska, så jag frågar den tidigt.",
-    "why_pets": "Därför frågar jag: vissa hus och hyresvärdar begränsar djur, och hundar behöver grönområden nära.",
+    "why_pets": "Därför frågar jag: vissa föreningar och hyresvärdar begränsar djur, och hundar behöver grönområden nära.",
     "why_hobbies": "Därför frågar jag: det visar vad du vill ha nära, som löpspår, gym, vatten eller restauranger.",
     "why_network": "Därför frågar jag: att bo nära dem som betyder mest är ofta viktigare än själva bostaden.",
     "why_work": "Därför frågar jag: det avgör din pendling och om du behöver plats för ett hemmakontor.",
@@ -1731,6 +1731,12 @@
       "languageHint": "Byt till engelska om kunden hellre pratar engelska. Hela chatten och AI:n byter språk direkt."
     },
     "tags": {
+      "dishwasher": "Diskmaskin",
+      "washing-machine": "Tvättmaskin",
+      "storage-unit": "Förråd",
+      "fireplace": "Öppen spis eller kamin",
+      "garage": "Garage",
+      "pet-friendly": "Djurvänligt",
       "quiet": "Lugnt",
       "walkable": "Gångavstånd till det mesta",
       "family-friendly": "Familjevänligt",

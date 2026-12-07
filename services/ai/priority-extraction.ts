@@ -134,6 +134,37 @@ function parseSwedishBudget(text: string): { min?: number; max: number } | null 
 const SWEDISH_ROOM_TYPES: Record<string, number> = { ettan: 1, tvåa: 2, trea: 3, femma: 5 };
 function roomsToBedrooms(rooms: number): number { return Math.max(1, rooms - 1); }
 
+/**
+ * Features named in the "must-haves" answer, mapped to the keys homes use.
+ * Read only from that answer, and a clause with a "no" in it ("inte
+ * bottenvåning", "no carpets") is skipped so a dealbreaker never becomes a must-have.
+ */
+const MUST_HAVE_WORDS: Array<[string[], string]> = [
+  [["diskmaskin", "dishwasher"], "dishwasher"],
+  [["tvättmaskin", "tvätt i bostaden", "washing machine", "washer", "laundry"], "washing machine"],
+  [["förråd", "förvaring", "storage"], "storage unit"],
+  [["balkong", "balcony"], "balcony"],
+  [["trädgård", "garden"], "garden"],
+  [["hiss", "elevator", "lift"], "elevator"],
+  [["garage"], "garage"],
+  [["öppen spis", "kamin", "kakelugn", "fireplace"], "fireplace"],
+];
+const NEGATION = /\b(?:inte|ej|nej|utan|aldrig|no|not|never|without)\b/;
+
+function mustHavesFromAnswer(text: string): string[] {
+  const found: string[] = [];
+  const lines = text.split("\n").filter((line) => line.startsWith("must-haves and dealbreakers"));
+  for (const clause of lines.join(".").split(/[.,;!?\n]|\boch\b|\band\b/)) {
+    if (NEGATION.test(clause)) continue;
+    for (const [needles, item] of MUST_HAVE_WORDS) {
+      if (needles.some((needle) => clause.includes(needle)) && !found.includes(item)) found.push(item);
+    }
+  }
+  // "Needs a lift" in the access question is a need, not a wish.
+  if (/^access needs[^\n]*\b(?:hiss|elevator|lift)\b/m.test(text)) found.push("elevator");
+  return found;
+}
+
 const SWEDISH_LIFESTYLE: Array<[string[], string]> = [
   [["lugn", "tyst"], "quiet"],
   [["familjevänlig", "barnvänlig"], "family-friendly"],
@@ -258,6 +289,11 @@ export function extractPrioritiesHeuristically(freeText: string): HeuristicExtra
   if (["forever home","settle down","long-term home","buying","evighetshem","bosätta oss","långsiktigt boende"].some((w) => text.includes(w))) addTag("long-term-ownership");
   if (["growing family","planning a family","more kids","expecting","want kids","future kids","växande familj","fler barn","planerar barn","vill ha barn"].some((w) => text.includes(w))) addTag("family-growth-planned");
   if (["parking","garage","parkering","p-plats","ev charging","laddplats"].some((w) => text.includes(w))) addMustHave("parking");
+  for (const item of mustHavesFromAnswer(text)) {
+    // A garage already counts as parking (see canonicalTagsWithImplied); keep one chip, not two.
+    if (item === "garage" && priorities.mustHaves.includes("parking")) continue;
+    addMustHave(item);
+  }
 
   const schoolsMentioned = text.includes("school") || text.includes("skol");
   if (schoolsMentioned) priorities.weights = priorities.weights.map((w) => w.category === "schools" ? { ...w, importance: 5 } : w);

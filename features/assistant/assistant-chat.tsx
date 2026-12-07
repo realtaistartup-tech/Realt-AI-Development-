@@ -221,7 +221,7 @@ type StepContext = {
   /** Answers to "network" and "work"; their address follow-ups are only asked when these were answered. */
   network?: string;
   work?: string;
-  /** Realt AI Work asks the home type among the first three questions, so it is not asked again later. */
+  /** The home type is asked among the opening questions, so it is not asked again later. */
   housingAsked?: boolean;
 };
 
@@ -976,7 +976,7 @@ export function AssistantChat({
     patchChat(chat.id, (c) => ({
       ...c,
       scope,
-      intake: "household",
+      intake: "housing",
       userTexts: [
         ...c.userTexts,
         scope === "only"
@@ -991,7 +991,7 @@ export function AssistantChat({
       ],
     }));
     await assistantSays(chat.id, { ns: "assistant", key: `${labelKey}Reply`, params: { area } });
-    await assistantSays(chat.id, { ns: "assistant", key: "householdAsk" }, 900);
+    await assistantSays(chat.id, { ns: "assistant", key: "ask_housing" }, 900);
   }
 
   async function submitHousehold(household: { kind: HouseholdKind; people: number | null }, raw: string) {
@@ -1068,7 +1068,7 @@ export function AssistantChat({
       const intro =
         step === LIFE_STEPS[0]
           ? "sectionIntroLife"
-          : step === (isBroker ? HOME_STEPS[1] : HOME_STEPS[0])
+          : step === HOME_STEPS[1]
             ? "sectionIntroHome"
             : step === TIMING_STEPS[0]
               ? "sectionIntroTiming"
@@ -1128,7 +1128,7 @@ export function AssistantChat({
   /** Budget, asked right after the basics because it decides the most. */
   async function answerBudget(chat: Chat, text: string) {
     const skipped = text === ta(SKIP_KEY);
-    const firstLife = nextExtraStep(null, { tenure: chat.tenure, householdKind: chat.householdKind, housingAsked: isBroker });
+    const firstLife = nextExtraStep(null, { tenure: chat.tenure, householdKind: chat.householdKind, housingAsked: true });
     const texts = skipped ? chat.userTexts : [...chat.userTexts, `Budget: ${text}`];
     patchChat(chat.id, (c) => ({
       ...c,
@@ -1173,10 +1173,10 @@ export function AssistantChat({
       transport: step === "transport" ? text : chat.profile?.transport,
       network: step === "network" ? answer : chat.profile?.network,
       work: step === "work" ? answer : chat.profile?.work,
-      housingAsked: isBroker,
+      housingAsked: true,
     };
-    // Realt AI Work: the home type is the third opening question; the household comes next.
-    const early = isBroker && step === "housing" && !chat.householdKind;
+    // The home type is among the opening questions (where, rent or buy, what kind); the household comes next.
+    const early = step === "housing" && !chat.householdKind;
     const next = early ? "household" : nextExtraStep(step, ctx);
     const negative = step === "pets" && /^\s*(no|none|nope|nej|inga|nothing|inget)\b/i.test(text);
     const line = skipped ? null : negative ? "Animals at home: none" : `${EXTRA_LABEL[step]}: ${text}`;
@@ -1248,7 +1248,16 @@ export function AssistantChat({
 
   /** Applies one AI-read answer: store what it understood, reply like a person, then ask what is still missing. */
   async function applyAiTurn(chat: Chat, step: IntakeStepKey, text: string, r: IntakeAiResult) {
-    const order: IntakeStepKey[] = ["location", "tenure", "scope", "household", "rooms", "budget", ...EXTRA_STEPS];
+    const order: IntakeStepKey[] = [
+      "location",
+      "tenure",
+      "scope",
+      "housing",
+      "household",
+      "rooms",
+      "budget",
+      ...EXTRA_STEPS.filter((extra) => extra !== "housing"),
+    ];
     const labels: Record<IntakeStepKey, string> = {
       location: "Where I want to live",
       tenure: "Rent or buy",
@@ -1278,6 +1287,7 @@ export function AssistantChat({
       if (st === "scope") return !scope;
       if (st === "household") return !kind;
       if (st === "rooms") return Boolean(kind) && kind !== "alone" && separate == null;
+      if (st === "housing") return step !== "housing" && !chat.profile?.housing;
       if (isExtraStep(st)) {
         return stepApplies(st, {
           tenure,
@@ -1919,7 +1929,13 @@ export function AssistantChat({
                 {active?.pendingField === "weights" && active.stage === "chatting" && !isSending && (
                   <div className="space-y-3 rounded-2xl border border-border p-4">
                     <div className="flex flex-wrap gap-2">
-                      {CATEGORIES.map((category) => {
+                      {CATEGORIES.filter((category) =>
+                        // Agencies' homes have no commute, safety or school data yet, so those cannot be weighed.
+                        // Schools are only offered to families.
+                        isBroker
+                          ? category === "budget" || category === "space" || category === "lifestyle"
+                          : category !== "schools" || !active.householdKind || active.householdKind === "family",
+                      ).map((category) => {
                         const selected = selectedWeights.includes(category);
                         return (
                           <button
