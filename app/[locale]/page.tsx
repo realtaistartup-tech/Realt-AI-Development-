@@ -2,6 +2,7 @@ import { ArrowRight, Mail } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 import { Link } from "@/i18n/navigation";
+import { ContactEmailLink } from "@/components/contact-email-link";
 import { Button } from "@/components/ui/button";
 import { CONTACT_EMAIL } from "@/lib/site";
 import { Countdown } from "@/features/home/countdown";
@@ -113,11 +114,12 @@ export default function Home() {
             {t("contact.heading")}
           </h2>
           <p className="mx-auto mt-3 max-w-2xl text-muted-foreground">{t("contact.description")}</p>
-          <Button asChild size="lg" variant="outline" className="mt-8">
-            <a href={`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(t("contact.subject"))}`}>
+          <p className="mt-8 text-sm font-medium text-foreground">{t("contact.person")}</p>
+          <Button asChild size="lg" variant="outline" className="mt-3">
+            <ContactEmailLink subject={t("contact.subject")}>
               <Mail className="h-4 w-4" aria-hidden="true" />
               {CONTACT_EMAIL}
-            </a>
+            </ContactEmailLink>
           </Button>
           <p className="mx-auto mt-8 max-w-2xl text-sm text-muted-foreground">{t("contact.business")}</p>
         </div>

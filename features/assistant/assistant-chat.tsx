@@ -1,9 +1,11 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Image from "next/image";
 import { useLocale, useTranslations } from "next-intl";
 import {
   ArrowRight,
+  ArrowUp,
   House,
   MessageSquare,
   MoreHorizontal,
@@ -11,7 +13,6 @@ import {
   Pencil,
   Pin,
   PinOff,
-  Send,
   SquarePen,
   Trash2,
 } from "lucide-react";
@@ -25,6 +26,7 @@ import { BrokerOfficeMenu } from "@/features/broker/broker-office-menu";
 import { WorkLockup } from "./work-intro";
 import { AssistantAuthGate } from "@/features/assistant/auth-gate";
 import { ComposerMenu, type ChatAudience } from "@/features/assistant/composer-menu";
+import { VoiceButton } from "@/features/assistant/voice-button";
 import { SidebarAccountMenu } from "@/features/assistant/sidebar-account-menu";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -135,6 +137,7 @@ const LIFE_STEPS = [
   "current",
   "pets",
   "hobbies",
+  "hobbyAddress",
   "network",
   "networkAddress",
   "work",
@@ -166,6 +169,7 @@ const EXTRA_LABEL: Record<ExtraStep, string> = {
   current: "Where I live now",
   pets: "Pets",
   hobbies: "Hobbies and free time",
+  hobbyAddress: "Addresses of places I go in my free time",
   network: "Where family and friends live",
   networkAddress: "Addresses of family and friends",
   work: "Work or studies",
@@ -195,6 +199,7 @@ const EXTRA_CHIPS: Partial<Record<ExtraStep, readonly string[]>> = {
   reason: ["reasonSmall", "reasonCost", "reasonWork", "reasonLife", "reasonArea", "reasonFirst"],
   current: ["currentParents", "currentRent", "currentSublet", "currentOwn", "currentStudent"],
   pets: ["petsNone", "petsDog", "petsCat", "petsMore"],
+  hobbyAddress: ["hobbyFindForMe"],
   transport: ["trCar", "trTransit", "trBike", "trWalk"],
   parking: ["parkYes", "parkEv", "parkMaybe", "parkNo"],
   vibe: ["vibeQuiet", "vibeSafe", "vibeLively", "vibeFamily", "vibeNature"],
@@ -221,6 +226,8 @@ type StepContext = {
   /** Answers to "network" and "work"; their address follow-ups are only asked when these were answered. */
   network?: string;
   work?: string;
+  /** The free-time answer: the places' addresses are only asked about when there is one. */
+  hobbies?: string;
   /** The home type is asked among the opening questions, so it is not asked again later. */
   housingAsked?: boolean;
 };
@@ -233,6 +240,7 @@ function isNoAnswer(text: string | undefined): boolean {
 function stepApplies(step: ExtraStep, ctx: StepContext): boolean {
   if (step === "housing") return !ctx.housingAsked;
   if (step === "networkAddress") return !isNoAnswer(ctx.network);
+  if (step === "hobbyAddress") return !isNoAnswer(ctx.hobbies);
   if (step === "workAddress") return !isNoAnswer(ctx.work);
   if (step === "schools") return ctx.householdKind === "family";
   if (step === "parking") return /\b(car|cars|drive|driving|bil|bilen)\b/i.test(ctx.transport ?? "");
@@ -310,18 +318,22 @@ function parseHousehold(text: string): { kind: HouseholdKind; people: number | n
     const partner = /\b(wife|husband|partner|girlfriend|boyfriend|spouse|sambo|särbo|fru|man|maka|make|fianc)/.test(lower);
     const familySize = toNum(familyOf?.[1]);
     if (familySize) return { kind: "family", people: familySize };
-    if (kids) return { kind: "family", people: kids + (partner ? 2 : 1) };
+    const adultsWord = new RegExp(`(\\d{1,2}|${Object.keys(NUMBER_WORDS).join("|")})\\s+(?:adults?|vuxna)\\b`).exec(lower);
+    const adults = toNum(adultsWord?.[1]);
+    if (kids) return { kind: "family", people: kids + (adults ?? (partner ? 2 : 1)) };
     return { kind: "family", people: null };
   }
   if (/\b(parents?|mom|dad|mother|father|mamma|pappa|föräldrar)\b/.test(lower)) {
     return { kind: "other", people: count ?? null };
   }
-  if (/\b(boyfriend|girlfriend|wife|husband|partner|fianc[eé]e?|spouse|couple|sambo|särbo|pojkvän|flickvän|fru|man|make|maka|gift)\b/.test(lower)) {
+  if (/\b(boyfriend|girlfriend|wife|husband|partner|fianc[eé]e?|spouse|couple|sambo|särbo|pojkvän|flickvän|fru|man|make|maka|gift|sambon|särbon|frun|maken|makan|partnern|pojkvännen|flickvännen|tjej|kille|fästman|fästmö|two of us|us two|vi två|oss två|två vuxna|two adults)\b/.test(lower)) {
     return { kind: "couple", people: 2 };
   }
   if (/\b(friend|friends|roommate|roommates|flatmate|flatmates|housemate|sibling|siblings|brother|sister|kompis|kompisar|vän|vänner|rumskompis|rumskompisar|syskon|bror|syster)\b/.test(lower)) {
     return { kind: "friends", people: count ?? 2 };
   }
+  // "Ett par" / "vi är ett par": a couple, but "ett par kompisar" was caught as friends above.
+  if (/\b(par|paret|ett par)\b/.test(lower)) return { kind: "couple", people: 2 };
   if (count !== null) {
     const withMe = /\b(and i|and me|me and|jag och|and myself|kunden och|the client and|client and)\b/.test(lower);
     return { kind: "other", people: withMe ? count + 1 : count };
@@ -639,7 +651,11 @@ export function AssistantChat({
     );
   }
 
-  function questionFor(field: PriorityFieldKey): MessageSpec {
+  /** The commute question only asks for the time when the person already said how they get around. */
+  function questionFor(field: PriorityFieldKey, profile?: Chat["profile"]): MessageSpec {
+    if (field === "commute" && profile?.transport && !isNoAnswer(profile.transport) && profile.transport !== ta(SKIP_KEY)) {
+      return { ns: "onboarding", key: "clarify.commute.questionTime" };
+    }
     return { ns: "onboarding", key: `clarify.${field}.question` };
   }
 
@@ -837,7 +853,7 @@ export function AssistantChat({
                 ),
               ]
             : []),
-          specMessage("assistant", next ? questionFor(next) : SUMMARY_SPEC),
+          specMessage("assistant", next ? questionFor(next, chat.profile) : SUMMARY_SPEC),
         ],
       }));
       setSelectedWeights([]);
@@ -944,7 +960,7 @@ export function AssistantChat({
       ...c,
       title: ta(kind === "rent" ? "titleRent" : "titleBuy", { place }),
       tenure: kind,
-      intake: isBroker ? "housing" : "scope",
+      intake: "housing",
       userTexts: [...c.userTexts, kind === "rent" ? "I want to rent" : "I want to buy"],
       messages: [
         ...c.messages,
@@ -959,13 +975,8 @@ export function AssistantChat({
       1200,
       [ta("stepReading"), ta("stepPlace", { place })],
     );
-    if (isBroker) {
-      await assistantSays(chat.id, { ns: "assistant", key: "ask_housing" }, 700);
-      return;
-    }
-    await assistantSays(chat.id, { ns: "assistant", key: "scopeAsk", params: { area } }, 1000, [
-      ta("stepAreas", { area }),
-    ]);
+    // Opening questions: where, rent or buy, then what kind of home.
+    await assistantSays(chat.id, { ns: "assistant", key: "ask_housing" }, 700);
   }
 
   async function chooseScope(scope: Scope, label?: string) {
@@ -976,7 +987,7 @@ export function AssistantChat({
     patchChat(chat.id, (c) => ({
       ...c,
       scope,
-      intake: "housing",
+      intake: "household",
       userTexts: [
         ...c.userTexts,
         scope === "only"
@@ -991,7 +1002,7 @@ export function AssistantChat({
       ],
     }));
     await assistantSays(chat.id, { ns: "assistant", key: `${labelKey}Reply`, params: { area } });
-    await assistantSays(chat.id, { ns: "assistant", key: "ask_housing" }, 900);
+    await assistantSays(chat.id, { ns: "assistant", key: "householdAsk" }, 900);
   }
 
   async function submitHousehold(household: { kind: HouseholdKind; people: number | null }, raw: string) {
@@ -1115,7 +1126,7 @@ export function AssistantChat({
         askedFields: asked,
         pendingField: next,
         stage: next ? "chatting" : "review",
-        messages: [...c.messages, specMessage("assistant", next ? questionFor(next) : SUMMARY_SPEC)],
+        messages: [...c.messages, specMessage("assistant", next ? questionFor(next, c.profile) : SUMMARY_SPEC)],
       }));
       setSelectedWeights([]);
     } catch (err) {
@@ -1173,11 +1184,13 @@ export function AssistantChat({
       transport: step === "transport" ? text : chat.profile?.transport,
       network: step === "network" ? answer : chat.profile?.network,
       work: step === "work" ? answer : chat.profile?.work,
+      hobbies: step === "hobbies" ? answer : chat.profile?.hobbies,
       housingAsked: true,
     };
     // The home type is among the opening questions (where, rent or buy, what kind); the household comes next.
     const early = step === "housing" && !chat.householdKind;
-    const next = early ? "household" : nextExtraStep(step, ctx);
+    const scopeNext = early && !isBroker && !chat.scope;
+    const next = scopeNext ? "scope" : early ? "household" : nextExtraStep(step, ctx);
     const negative = step === "pets" && /^\s*(no|none|nope|nej|inga|nothing|inget)\b/i.test(text);
     const line = skipped ? null : negative ? "Animals at home: none" : `${EXTRA_LABEL[step]}: ${text}`;
     const texts = line ? [...chat.userTexts, line] : chat.userTexts;
@@ -1190,6 +1203,11 @@ export function AssistantChat({
     }));
     const ackKey = skipped ? "extraAckSkip" : `extraAck${(EXTRA_STEPS.indexOf(step) % 6) + 1}`;
     await assistantSays(chat.id, { ns: "assistant", key: ackKey }, 600);
+    if (scopeNext) {
+      const { area } = placeFor(chat);
+      await assistantSays(chat.id, { ns: "assistant", key: "scopeAsk", params: { area } }, 900, [ta("stepAreas", { area })]);
+      return;
+    }
     if (early) {
       await assistantSays(chat.id, { ns: "assistant", key: "householdAsk" }, 700);
       return;
@@ -1251,8 +1269,8 @@ export function AssistantChat({
     const order: IntakeStepKey[] = [
       "location",
       "tenure",
-      "scope",
       "housing",
+      "scope",
       "household",
       "rooms",
       "budget",
@@ -1284,7 +1302,7 @@ export function AssistantChat({
 
     const needs = (st: IntakeStepKey): boolean => {
       if (st === "tenure") return !tenure;
-      if (st === "scope") return !scope;
+      if (st === "scope") return !scope && !isBroker;
       if (st === "household") return !kind;
       if (st === "rooms") return Boolean(kind) && kind !== "alone" && separate == null;
       if (st === "housing") return step !== "housing" && !chat.profile?.housing;
@@ -1295,6 +1313,7 @@ export function AssistantChat({
           transport: step === "transport" ? text : chat.profile?.transport,
           network: step === "network" ? text : chat.profile?.network,
           work: step === "work" ? text : chat.profile?.work,
+          hobbies: step === "hobbies" ? text : chat.profile?.hobbies,
         });
       }
       return true;
@@ -1406,7 +1425,7 @@ export function AssistantChat({
       messages: [
         ...c.messages,
         specMessage("user", { ns: "onboarding", key: "clarify.skip" }),
-        specMessage("assistant", next ? questionFor(next) : SUMMARY_SPEC),
+        specMessage("assistant", next ? questionFor(next, chat.profile) : SUMMARY_SPEC),
       ],
     }));
   }
@@ -1441,7 +1460,7 @@ export function AssistantChat({
       messages: [
         ...c.messages,
         makeMessage("user", label),
-        specMessage("assistant", next ? questionFor(next) : SUMMARY_SPEC),
+        specMessage("assistant", next ? questionFor(next, chat.profile) : SUMMARY_SPEC),
       ],
     }));
     setSelectedWeights([]);
@@ -1472,6 +1491,14 @@ export function AssistantChat({
     router.push("/recommendations");
   }
 
+  // Keep the cursor in the box between answers (the box is disabled while sending and moves after the first answer).
+  // Only with a mouse: on phones focusing would pop the keyboard up over the question.
+  const draftRef = useRef<HTMLTextAreaElement>(null);
+  useEffect(() => {
+    if (isSending) return;
+    if (typeof window !== "undefined" && window.matchMedia("(pointer: fine)").matches) draftRef.current?.focus();
+  }, [isSending, activeId, messageCount]);
+
   function handleKeyDown(event: React.KeyboardEvent<HTMLTextAreaElement>) {
     if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
       event.preventDefault();
@@ -1492,9 +1519,11 @@ export function AssistantChat({
           {t("clarify.skip")}
         </Button>
       )}
-      <div className="flex items-end gap-2 rounded-3xl border border-border bg-card p-2 shadow-sm">
-        <ComposerMenu audience={audience} />
+      <div
+        className="rounded-[28px] border border-black/10 bg-[linear-gradient(180deg,#ffffff_0%,#f4f4f4_100%)] px-4 pb-3 pt-4 shadow-[0_1px_0_rgba(255,255,255,0.9)_inset,0_24px_60px_-24px_rgba(0,0,0,0.25)] dark:border-white/10 dark:bg-[linear-gradient(180deg,#1c1c1c_0%,#121212_100%)] dark:shadow-[0_1px_0_rgba(255,255,255,0.06)_inset,0_24px_60px_-20px_rgba(0,0,0,0.6)]"
+      >
         <Textarea
+          ref={draftRef}
           value={draft}
           onChange={(event) => setDraft(event.target.value)}
           onKeyDown={handleKeyDown}
@@ -1519,17 +1548,29 @@ export function AssistantChat({
           rows={1}
           maxLength={4000}
           disabled={isSending}
-          className="min-h-[3rem] resize-none rounded-none border-0 bg-transparent px-3 py-3 text-base leading-6 shadow-none focus-visible:outline-none focus-visible:ring-0 focus-visible:ring-offset-0 md:text-lg"
+          className="min-h-[3.5rem] w-full resize-none rounded-none border-0 bg-transparent px-1 py-1 text-base leading-6 shadow-none focus-visible:outline-none focus-visible:ring-0 focus-visible:ring-offset-0 md:text-lg"
         />
-        <Button
-          type="submit"
-          size="icon"
-          className="shrink-0 rounded-full"
-          disabled={isSending || draft.trim().length === 0}
-          aria-label={ta("send")}
-        >
-          <Send className="h-4 w-4" aria-hidden="true" />
-        </Button>
+        <div className="mt-3 flex items-center gap-2">
+          <ComposerMenu audience={audience} />
+          <span className="flex-1" />
+          <VoiceButton
+            lang={locale === "sv" ? "sv-SE" : "en-US"}
+            draft={draft}
+            onDraft={setDraft}
+            disabled={isSending}
+            labelStart={ta("voiceStart")}
+            labelStop={ta("voiceStop")}
+          />
+          <Button
+            type="submit"
+            size="icon"
+            className="h-11 w-11 shrink-0 rounded-full"
+            disabled={isSending || draft.trim().length === 0}
+            aria-label={ta("send")}
+          >
+            <ArrowUp className="h-5 w-5" aria-hidden="true" />
+          </Button>
+        </div>
       </div>
       <p className="px-4 text-center text-xs text-muted-foreground">{ta("disclaimer")}</p>
     </form>
@@ -1790,21 +1831,42 @@ export function AssistantChat({
           <div className="flex flex-1 flex-col items-center justify-center px-4 pb-24">
             <div className="w-full max-w-2xl space-y-6">
               <div className="space-y-2 text-center">
-                <h2 className="text-3xl font-semibold tracking-tight">
-                  {isBroker && office
-                    ? ta(`brokerGreeting${pick(6, "g")}` as Parameters<typeof ta>[0], { office: office.name })
-                    : timeGreeting(demoMode ? undefined : (account?.displayName ?? account?.firstName ?? undefined))}
+                <h2 className="flex items-center justify-center gap-3 text-3xl font-semibold tracking-tight">
+                  {/* The Realt AI mark: black in light mode, white in dark mode. */}
+                  <Image src="/images/brand/realt-mark-light-mode.png" alt="" width={40} height={40} priority className="h-9 w-9 shrink-0 dark:hidden" />
+                  <Image src="/images/brand/realt-mark-dark-mode.png" alt="" width={40} height={40} priority className="hidden h-9 w-9 shrink-0 dark:block" />
+                  {/* A soft glow behind the greeting in dark mode only. */}
+                  <span className="dark:[text-shadow:0_0_18px_rgba(255,255,255,0.45),0_0_42px_rgba(255,255,255,0.2)]">
+                    {isBroker && office
+                      ? ta(`brokerGreeting${pick(6, "g")}` as Parameters<typeof ta>[0], { office: office.name })
+                      : timeGreeting(demoMode ? undefined : (account?.displayName ?? account?.firstName ?? undefined))}
+                  </span>
                 </h2>
-                <p className="text-muted-foreground">
-                  {isBroker && office
-                    ? ta(`brokerStartLine${pick(6, "l")}` as Parameters<typeof ta>[0], { city: office.city })
-                    : ta(`startLine${pick(8)}` as Parameters<typeof ta>[0])}
-                </p>
+                {isBroker && office && (
+                  <p className="text-muted-foreground">
+                    {ta(`brokerStartLine${pick(6, "l")}` as Parameters<typeof ta>[0], { city: office.city })}
+                  </p>
+                )}
                 <p className="text-lg font-medium">
                   {isBroker ? ta(`brokerFirstQuestion${pick(4, "q")}` as Parameters<typeof ta>[0]) : ta("firstQuestion")}
                 </p>
               </div>
               {composer}
+              {!isBroker && (
+                <div className="flex flex-wrap justify-center gap-2">
+                  {(["suggestPlace1", "suggestPlace2", "suggestPlace3"] as const).map((key) => (
+                    <button
+                      key={key}
+                      type="button"
+                      disabled={isSending}
+                      onClick={() => void submit(ta(key))}
+                      className="h-9 rounded-full border border-border px-4 text-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50"
+                    >
+                      {ta(key)}
+                    </button>
+                  ))}
+                </div>
+              )}
               {error && (
                 <p role="alert" className="text-center text-sm text-destructive">
                   {error}

@@ -86,7 +86,7 @@ export function ComposerMenu({ audience }: { audience: ChatAudience }) {
         aria-label={t("composerMenu")}
         onClick={() => setOpen((value) => !value)}
         className={cn(
-          "flex h-10 w-10 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+          "flex h-11 w-11 items-center justify-center rounded-full border border-border text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
           open && "bg-muted text-foreground",
         )}
       >

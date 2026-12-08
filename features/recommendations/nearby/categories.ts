@@ -6,6 +6,7 @@ import {
   Flag,
   Fuel,
   Hospital,
+  MapPin,
   Mountain,
   Pill,
   ShoppingBag,
@@ -42,7 +43,8 @@ export type NearbyCategoryId =
   | "parking"
   | "charging"
   | "work"
-  | "people";
+  | "people"
+  | "hobby";
 
 /**
  * "mine": what the person chose (hobbies, work or school, family and friends).
@@ -64,13 +66,21 @@ export interface NearbyCategory {
   osmTag?: [key: string, value: string];
   /** Places whose name shows they are the wrong kind (an eye clinic tagged as a doctor). */
   excludeNames?: RegExp;
+  /**
+   * Places of another kind that still count when their name says so: a
+   * vårdcentral that OpenStreetMap tags as a hospital is still a vårdcentral.
+   */
+  alsoWhenNamed?: { classes: string[]; subclasses: string[]; name: RegExp };
 }
 
 /** Specialist clinics OpenStreetMap often tags as "doctors" but which are no vårdcentral. */
 const NOT_PRIMARY_CARE =
   /ögon|\beye|vision|\btand|dental|dentist|\bhud(?!iksvall)|derma|plastik|kiropraktor|naprapat|fysio|sjukgymnast|psykolog|psykiatri|terapi|veterinär|djur|\bvet\b|estetisk|skönhet|laser|fertilitet|\blabb?\b/i;
 /** Units tagged as hospitals that are no emergency hospital for the public. */
-const NOT_GENERAL_HOSPITAL = /palliativ|hospice|rehab|psykiatri|vårdhem|äldreboende|veterinär|djursjukhus/i;
+const NOT_GENERAL_HOSPITAL =
+  /palliativ|hospice|rehab|psykiatri|vårdhem|äldreboende|veterinär|djursjukhus|vårdcentral|hälsocentral|vårdcentrum|husläkar|närakut|health ?cent(?:re|er)/i;
+/** Names that mark primary care (a vårdcentral), whatever OpenStreetMap tagged it as. */
+const PRIMARY_CARE_NAME = /vårdcentral|hälsocentral|vårdcentrum|husläkar|health ?cent(?:re|er)/i;
 
 const HOBBIES: NearbyCategory[] = [
   {
@@ -118,6 +128,7 @@ const EVERYDAY: NearbyCategory[] = [
     keywords: [],
     osmTag: ["amenity", "doctors"],
     excludeNames: NOT_PRIMARY_CARE,
+    alsoWhenNamed: { classes: ["hospital"], subclasses: ["hospital", "clinic"], name: PRIMARY_CARE_NAME },
   },
   {
     id: "hospital",
@@ -170,6 +181,16 @@ export const PEOPLE_CATEGORY: NearbyCategory = {
   keywords: [],
 };
 
+/** A place the person goes to in their free time, given by address in the chat (their gym, club, stable…). */
+export const HOBBY_PLACE_CATEGORY: NearbyCategory = {
+  id: "hobby",
+  group: "mine",
+  icon: MapPin,
+  classes: [],
+  subclasses: [],
+  keywords: [],
+};
+
 const EV_CHARGING: NearbyCategory = {
   id: "charging",
   group: "essential",
@@ -214,7 +235,16 @@ export function travelMode(profile: LifestyleProfile): TravelMode {
  */
 export function pickCategories(profile: LifestyleProfile): NearbyCategory[] {
   const hobbies = profile?.hobbies ?? "";
-  const picked = HOBBIES.filter((category) => category.keywords.some((word) => hasWordStartingWith(hobbies, word)));
+  // A hobby the person already gave an address for ("Gym: Storgatan 5") is shown as their own place,
+  // so the nearest-place search for that kind would only list it twice.
+  const ownLabels = isFindForMe(profile?.hobbyAddress)
+    ? []
+    : (profile?.hobbyAddress ?? "").split(/[;\n]+/).map((entry) => /^([^:]{1,40}):/.exec(entry.trim())?.[1] ?? "");
+  const picked = HOBBIES.filter(
+    (category) =>
+      category.keywords.some((word) => hasWordStartingWith(hobbies, word)) &&
+      !ownLabels.some((label) => category.keywords.some((word) => hasWordStartingWith(label, word))),
+  );
   const result = [...picked, ...EVERYDAY];
   if (hasCar(profile)) {
     result.push(...CAR);
@@ -254,10 +284,39 @@ export function personalPlaces(profile: LifestyleProfile): PersonalPlace[] {
       query: named?.[2]?.trim() ?? entry,
     });
   });
+  // Free-time places by address ("Gym: Storgatan 5, Hultsfred; Stallet: Ekvägen 2, Målilla").
+  // "Find new places for me" is no address: the hobby kinds above are then searched near each home.
+  const hobbyEntries = isFindForMe(profile?.hobbyAddress)
+    ? []
+    : (profile?.hobbyAddress ?? "")
+        .split(/[;\n]+/)
+        .map((entry) => entry.trim())
+        .filter(Boolean);
+  hobbyEntries.forEach((entry, index) => {
+    const named = /^([^:]{1,40}):\s*(.+)$/.exec(entry);
+    const label = named?.[1]?.trim() ?? "";
+    // Show the hobby's own icon when the name says what it is ("Gym", "Padelhallen").
+    const kind = HOBBIES.find((category) => category.keywords.some((word) => hasWordStartingWith(label, word)));
+    places.push({
+      id: `hobby-${index}`,
+      category: kind ? { ...HOBBY_PLACE_CATEGORY, icon: kind.icon } : HOBBY_PLACE_CATEGORY,
+      label,
+      query: named?.[2]?.trim() ?? entry,
+    });
+  });
   return places;
+}
+
+/** The "find new places for me" answer (or a skip): no addresses to look up. */
+function isFindForMe(text: string | undefined): boolean {
+  return !text || /hitta|find|åt mig|for me|hoppa|skip|^\s*(nej|no|inga|none)\b/i.test(text);
 }
 
 export function matchesCategory(category: NearbyCategory, placeClass: string, placeSubclass: string, name = ""): boolean {
   if (category.excludeNames && name && category.excludeNames.test(name)) return false;
+  const also = category.alsoWhenNamed;
+  if (also && name && also.name.test(name) && (also.subclasses.includes(placeSubclass) || also.classes.includes(placeClass))) {
+    return true;
+  }
   return category.subclasses.includes(placeSubclass) || category.classes.includes(placeClass);
 }

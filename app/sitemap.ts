@@ -1,11 +1,11 @@
 import type { MetadataRoute } from "next";
 
 import { routing } from "@/i18n/routing";
+import { SITE_URL } from "@/lib/site";
 
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://realt.ai";
 const PATH_PRIORITY: Record<string, number> = {
   "/": 1,
-  "/onboarding": 0.8,
+  "/assistant": 0.8,
   "/privacy": 0.3,
   "/terms": 0.3,
 };

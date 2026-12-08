@@ -21,8 +21,15 @@ const TILE_SOURCE = "https://tiles.openfreemap.org/planet";
 const ZOOM = 14;
 /** Rings of tiles around the home's tile: 3 rings ≈ 7×7 tiles ≈ 8 km each way in Sweden. */
 const MAX_RINGS = 3;
-const OVERPASS_SERVERS = ["https://overpass-api.de/api/interpreter", "https://overpass.private.coffee/api/interpreter"];
-const OVERPASS_TIMEOUT_MS = 15000;
+const OVERPASS_SERVERS = [
+  "https://overpass-api.de/api/interpreter",
+  "https://maps.mail.ru/osm/tools/overpass/api/interpreter",
+  "https://overpass.private.coffee/api/interpreter",
+  "https://overpass.kumi.systems/api/interpreter",
+];
+const OVERPASS_TIMEOUT_MS = 20000;
+/** Answers already fetched this visit, so moving back and forth on the map does not search again. */
+const overpassCache = new Map<string, OverpassResponse>();
 /** Give up on a route after this long and show an estimate instead. */
 const ROUTE_TIMEOUT_MS = 6000;
 /** At most this many route requests at once, so the free servers don't turn us away. */
@@ -300,27 +307,49 @@ interface OverpassResponse {
   elements?: { lat?: number; lon?: number; center?: { lat: number; lon: number }; tags?: Record<string, string> }[];
 }
 
-async function queryOverpass(query: string, signal: AbortSignal): Promise<OverpassResponse | null> {
-  for (const server of OVERPASS_SERVERS) {
-    const controller = new AbortController();
-    const stop = () => controller.abort();
-    signal.addEventListener("abort", stop);
-    const timer = setTimeout(stop, OVERPASS_TIMEOUT_MS);
-    try {
-      const response = await fetch(server, {
-        method: "POST",
-        body: `data=${encodeURIComponent(query)}`,
-        signal: controller.signal,
-      });
-      if (response.ok) return (await response.json()) as OverpassResponse;
-    } catch {
-      if (signal.aborted) throw new DOMException("Aborted", "AbortError");
-    } finally {
-      clearTimeout(timer);
-      signal.removeEventListener("abort", stop);
-    }
+/** Asks one server. Busy servers often answer 200 with an HTML error page, so only real JSON counts. */
+async function askOverpassServer(server: string, query: string, signal: AbortSignal): Promise<OverpassResponse | null> {
+  try {
+    const response = await fetch(server, {
+      method: "POST",
+      body: `data=${encodeURIComponent(query)}`,
+      signal,
+    });
+    if (!response.ok) return null;
+    const body = JSON.parse(await response.text()) as OverpassResponse;
+    return Array.isArray(body.elements) ? body : null;
+  } catch {
+    return null;
   }
-  return null;
+}
+
+/** Asks all servers at once and keeps the first good answer. */
+async function queryOverpass(query: string, signal: AbortSignal): Promise<OverpassResponse | null> {
+  const cached = overpassCache.get(query);
+  if (cached) return cached;
+  const controller = new AbortController();
+  const stop = () => controller.abort();
+  signal.addEventListener("abort", stop);
+  const timer = setTimeout(stop, OVERPASS_TIMEOUT_MS);
+  try {
+    const answer = await new Promise<OverpassResponse | null>((resolve) => {
+      let pending = OVERPASS_SERVERS.length;
+      for (const server of OVERPASS_SERVERS) {
+        void askOverpassServer(server, query, controller.signal).then((body) => {
+          pending -= 1;
+          if (body) resolve(body);
+          else if (pending === 0) resolve(null);
+        });
+      }
+    });
+    if (signal.aborted) throw new DOMException("Aborted", "AbortError");
+    if (answer) overpassCache.set(query, answer);
+    return answer;
+  } finally {
+    clearTimeout(timer);
+    controller.abort();
+    signal.removeEventListener("abort", stop);
+  }
 }
 
 /**

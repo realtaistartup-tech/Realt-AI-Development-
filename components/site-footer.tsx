@@ -2,6 +2,7 @@ import { Instagram, Mail, Music2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 import { Link } from "@/i18n/navigation";
+import { ContactEmailLink } from "@/components/contact-email-link";
 import { Logo } from "@/components/logo";
 import { CONTACT_EMAIL, SOCIAL_LINKS } from "@/lib/site";
 
@@ -23,15 +24,13 @@ export function SiteFooter() {
 
           <div>
             <h2 className="font-semibold">{t("contactHeading")}</h2>
-            <ul className="mt-4 space-y-3 text-muted-foreground">
+            <p className="mt-4 max-w-xs text-muted-foreground">{t("contactIntro")}</p>
+            <ul className="mt-3 space-y-3 text-muted-foreground">
               <li>
-                <a
-                  href={`mailto:${CONTACT_EMAIL}`}
-                  className="inline-flex items-center gap-2 underline-offset-4 hover:text-foreground hover:underline"
-                >
+                <ContactEmailLink className="inline-flex items-center gap-2 underline-offset-4 hover:text-foreground hover:underline">
                   <Mail className="h-4 w-4 shrink-0" aria-hidden="true" />
                   {CONTACT_EMAIL}
-                </a>
+                </ContactEmailLink>
               </li>
             </ul>
           </div>

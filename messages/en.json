@@ -17,7 +17,8 @@
     "copyright": "© {year} Realt AI. All rights reserved.",
     "privacyLink": "Privacy policy",
     "termsLink": "Terms of service",
-    "contactHeading": "Contact",
+    "contactHeading": "Contact us",
+    "contactIntro": "Reach our CEO and lead developer for questions, partnerships and more.",
     "followHeading": "Follow us",
     "instagram": "Instagram",
     "tiktok": "TikTok",
@@ -143,6 +144,7 @@
     "contact": {
       "heading": "Contact us",
       "description": "Questions, ideas, or want to try Realt AI early? Write to us.",
+      "person": "Reach our CEO and lead developer",
       "subject": "Hello Realt AI",
       "business": "An estate agent, landlord or company that wants to know more? Write to us and we will tell you what a collaboration could look like."
     },
@@ -199,7 +201,7 @@
       },
       "s2": {
         "title": "Answer the basics",
-        "description": "Realt AI first asks where you want to live, then whether you want to rent or buy."
+        "description": "Realt AI first asks where you want to live, whether you want to rent or buy, and what type of home you're looking for."
       },
       "s3": {
         "title": "Go deeper",
@@ -233,16 +235,16 @@
       "images": {
         "logo": "The Realt AI Work logo",
         "skyscrapers": "Tall glass office buildings seen from below",
-        "agentPhone": "Estate agent in a suit talking on the phone outside an office building",
-        "site": "Construction workers gathered on a large building site",
-        "handshake": "Estate agent shaking hands with a client at a table"
+        "viewing": "Estate agent showing a bright home to a couple",
+        "site": "Tower cranes silhouetted against the evening sky",
+        "keys": "Keys to a new home handed over at the door"
       },
       "status": "In the works right now: Realt AI Work for estate agents",
       "card": {
         "title": "How we help estate agents",
         "more": "Read more",
         "less": "Show less",
-        "text": "We're starting with estate agents. With Realt AI Work, the agent can go through a buyer's needs together with the client and match them against the office's own homes. The result is a clear decision report that shows what fits best and why."
+        "text": "Being built right now. We'll show more when it's ready."
       }
     }
   },
@@ -280,6 +282,7 @@
       },
       "commute": {
         "question": "How do you want to get around, and what's the longest commute you'd accept?",
+        "questionTime": "What's the longest trip to work or school you'd accept?",
         "mode": "Mode",
         "maxMinutes": "Maximum commute (minutes)"
       },
@@ -444,7 +447,7 @@
         "minutes": "{minutes} min",
         "unnamed": "Unnamed place",
         "searching": "Searching…",
-        "unavailable": "Couldn't be loaded right now",
+        "unavailable": "Search isn't responding right now. Add the address in the chat to find the place for sure.",
         "notFound": "Address not found",
         "approx": "≈ {value}",
         "hours": "{hours} h",
@@ -478,7 +481,8 @@
           "hospital": "Hospital",
           "transit": "Bus or train stop",
           "work": "Work or school",
-          "people": "Family and friends"
+          "people": "Family and friends",
+          "hobby": "Free time"
         }
       },
       "f": {
@@ -1050,7 +1054,7 @@
         {
           "heading": "Who we are",
           "paragraphs": [
-            "Realt AI ([legal entity name to be added]) operates this site as an AI-first housing decision assistant. For questions about this policy or your data, contact [privacy contact email to be added]."
+            "Realt AI ([legal entity name to be added]) operates this site as an AI-first housing decision assistant. For questions about this policy or your data, contact filip@realtai.tech."
           ]
         },
         {
@@ -1068,7 +1072,7 @@
           "heading": "How we use your information",
           "paragraphs": [
             "To run the core of the service: understand your priorities, produce explainable housing matches and show the area around each home on a map.",
-            "During development, what you write in the chat may be sent to an AI provider (currently Google Gemini) to interpret your answers. Development uses test data only. Before launch we will move to a paid service where what you write is not used to train the provider's models. If no AI provider is connected, your answers are interpreted entirely on our own server.",
+            "Right now no AI provider is connected: your answers are interpreted entirely on our own server. When we connect one, it will be a paid service where what you write is not used to train the provider's models, and we will update this policy first.",
             "The map loads map tiles and place information from OpenFreeMap and OpenStreetMap. Addresses you add are sent to OpenStreetMap's Nominatim service to find the location, and routes are calculated by an open routing service based on OpenStreetMap. Satellite images come from Esri."
           ]
         },
@@ -1076,7 +1080,7 @@
           "heading": "Where your information is stored",
           "paragraphs": [
             "Your chat history and answers are stored in your own browser. Accounts, saved searches and the waitlist are stored in our database at Supabase (within the EU).",
-            "Estate agencies using Realt AI Work sign in with an access code. The code is stored only in hashed form, and the agency's chats are stored in the browser at the agency."
+            "Estate agencies using Realt AI Work sign in with an access code and a password. Both are stored only in hashed form, and the agency's chats are stored in the browser at the agency."
           ]
         },
         {
@@ -1114,7 +1118,7 @@
         {
           "heading": "Contact us",
           "paragraphs": [
-            "[Contact email to be added]"
+            "filip@realtai.tech"
           ]
         }
       ]
@@ -1181,7 +1185,7 @@
         {
           "heading": "Contact us",
           "paragraphs": [
-            "[Contact email to be added]"
+            "filip@realtai.tech"
           ]
         }
       ]
@@ -1195,6 +1199,11 @@
     "placeholder": "Describe your ideal home…",
     "inputLabel": "Your message",
     "send": "Send",
+    "voiceStart": "Speak your answer",
+    "voiceStop": "Stop listening",
+    "suggestPlace1": "Södermalm, Stockholm",
+    "suggestPlace2": "Central Gothenburg",
+    "suggestPlace3": "Västra Hamnen, Malmö",
     "thinking": "Thinking…",
     "summaryIntro": "Thanks! Here's what I understood. Check it and adjust anything before I find your matches.",
     "emptyHeading": "What kind of home are you looking for?",
@@ -1322,6 +1331,11 @@
     "currentOwn": "I own my home",
     "currentStudent": "Student housing",
     "profile_current": "Living now",
+    "ask_hobbyAddress": "Would you like to add the addresses of the places you go in your free time, like your gym or club? Then I show the way there from every home, and the search gets more precise. Write for example “Gym: Storgatan 5, Hultsfred”. Separate several addresses with semicolons. New in town? Tap the button and I will find new places near every home.",
+    "why_hobbyAddress": "Why I ask: with the address you see exactly how far it is to your own places, not just to the nearest ones.",
+    "placeholder_hobbyAddress": "e.g. Gym: Storgatan 5, Hultsfred; Padel: Industrigatan 3, Hultsfred",
+    "profile_hobbyAddress": "Addresses of free-time places",
+    "hobbyFindForMe": "Find new places for me",
     "ask_networkAddress": "Would you like to add the address of family or friends? Then I'll show on the map how far it is and which way you'd go from each home. Write for example “Mum: Storgatan 5, Lund”. Separate several addresses with a semicolon.",
     "placeholder_networkAddress": "e.g. Mum: Storgatan 5, Lund; Alex: Möllevångsgatan 12, Malmö",
     "why_networkAddress": "Why I ask: I can show the travel time to the people you see most. The addresses are only used for your map.",
@@ -1570,24 +1584,27 @@
     "brokerLogin": {
       "eyebrow": "Realt AI Work",
       "title": "Sign in your agency",
-      "subtitle": "Use the details and access code you received from Realt AI.",
+      "subtitle": "Use the name, code and password you received from Realt AI.",
       "office": "Agency name",
       "officePlaceholder": "e.g. Realt Testmäkleri",
-      "city": "Town",
-      "cityPlaceholder": "e.g. Stockholm",
       "code": "Access code",
       "codePlaceholder": "XXXX-XXXX-XXXX",
+      "password": "Password",
+      "passwordPlaceholder": "The password you received from Realt AI",
       "submit": "Sign in",
       "submitting": "Signing in…",
-      "error_invalid": "Those details don't match. Check the name, town and code.",
+      "error_invalid": "Those details don't match. Check the name, code and password.",
       "error_tooMany": "Too many attempts. Wait a minute and try again.",
       "error_unavailable": "Sign-in isn't available right now.",
       "error_generic": "Something went wrong. Please try again.",
       "privacy": "The chat is stored in your browser. A report you share is stored with us in the EU for 30 days. Never enter personal identity numbers or health details. We never sell your clients' data or train AI on it.",
-      "help": "No code yet? Contact Realt AI and we'll help you.",
+      "help": "Missing your code or password? Contact Realt AI and we'll help you.",
       "back": "To Realt AI for home seekers"
     },
     "broker": {
+      "ask_hobbyAddress": "Would you like to add the addresses of the places the client goes in their free time, like the gym or club? Then I show the way there from every home, and the search gets more precise. Write for example “Gym: Storgatan 5, Hultsfred”. Separate several addresses with semicolons. Is the client new in town? Tap the button and I will find new places near every home.",
+      "why_hobbyAddress": "Why I ask: with the address the client sees exactly how far it is to their own places, not just to the nearest ones.",
+      "hobbyFindForMe": "Find new places for the client",
       "ask_environment_house": "What matters to the client when it comes to light and noise?",
       "ask_accessibility_house": "Does the client or anyone in the household have special needs, like no steps or being close to healthcare?",
       "sectionLife": "The client's everyday life",
@@ -1688,7 +1705,8 @@
             "question": "What's the client's budget range?"
           },
           "commute": {
-            "question": "How does the client want to get around, and what's the longest commute they'd accept?"
+            "question": "How does the client want to get around, and what's the longest commute they'd accept?",
+            "questionTime": "What's the longest trip to work or school the client would accept?"
           },
           "space": {
             "question": "How many bedrooms and bathrooms does the client need at minimum, and roughly how many square metres?"
@@ -1828,7 +1846,7 @@
   "admin": {
     "metaTitle": "Admin",
     "title": "Estate agencies",
-    "subtitle": "Add an agency once it has paid and send it the code. The code is shown only once.",
+    "subtitle": "Add an agency once it has paid and send it the sign-in details. The code and password are shown only once.",
     "loading": "Loading agencies…",
     "forbiddenTitle": "No access",
     "forbiddenText": "Sign in with an administrator account to see this page.",
@@ -1844,20 +1862,20 @@
     "namePlaceholder": "e.g. Fastighetsbyrån Södermalm",
     "city": "Town",
     "cityPlaceholder": "e.g. Stockholm",
-    "create": "Create and get code",
-    "codeTitle": "Code for {name}",
-    "codeText": "Send the code to the agency now. It isn't stored and can't be shown again. If they lose it, create a new one.",
+    "create": "Create and get sign-in",
+    "codeTitle": "Sign-in for {name}",
+    "codeText": "The code is on top, the password below it. Send them to the agency now. They aren't stored and can't be shown again. If they lose them, create new ones.",
     "copy": "Copy sign-in details",
     "copied": "Copied",
     "done": "Done",
-    "copyText": "Sign in to Realt AI Work\nAgency name: {name}\nTown: {city}\nAccess code: {code}",
+    "copyText": "Sign in to Realt AI Work\nAgency name: {name}\nAccess code: {code}\nPassword: {password}",
     "listTitle": "Agencies ({count})",
     "empty": "No agencies yet. Add the first one above.",
     "statusActive": "Active",
     "statusOff": "Switched off",
     "turnOff": "Switch off",
     "turnOn": "Switch on",
-    "newCode": "New code",
+    "newCode": "New code and password",
     "deleteLabel": "Remove {name}",
     "confirmDelete": "Yes, remove",
     "cancel": "Cancel"

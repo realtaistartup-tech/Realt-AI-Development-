@@ -19,7 +19,7 @@ export async function GET() {
   }
 }
 
-/** Creates an agency. The response carries its access code, which is shown once and never stored. */
+/** Creates an agency. The response carries its access code and password, which are shown once and never stored. */
 export async function POST(request: Request) {
   const denied = await adminGuard();
   if (denied) return denied;
@@ -34,7 +34,7 @@ export async function POST(request: Request) {
   try {
     const result = await createOffice(parsed.data.name, parsed.data.city);
     if (!result.ok) return NextResponse.json({ error: "duplicate" }, { status: 409 });
-    return NextResponse.json({ office: result.office, code: result.code }, { status: 201 });
+    return NextResponse.json({ office: result.office, code: result.code, password: result.password }, { status: 201 });
   } catch {
     return NextResponse.json({ error: "generic" }, { status: 500 });
   }

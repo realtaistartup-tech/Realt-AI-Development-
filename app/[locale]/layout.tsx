@@ -11,6 +11,7 @@ import { WelcomeEffect } from "@/components/welcome-effect";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { routing } from "@/i18n/routing";
+import { SITE_URL } from "@/lib/site";
 import "../globals.css";
 
 const hankenGrotesk = Hanken_Grotesk({
@@ -25,7 +26,6 @@ const jetbrainsMono = JetBrains_Mono({
   display: "swap",
 });
 
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://realt.ai";
 
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));

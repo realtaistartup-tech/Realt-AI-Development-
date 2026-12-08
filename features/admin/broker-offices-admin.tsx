@@ -12,7 +12,7 @@ import { cn } from "@/lib/utils";
 import type { BrokerOfficeAdmin } from "@/types/broker";
 
 type LoadState = "loading" | "ready" | "forbidden" | "noDatabase" | "error";
-type NewCode = { officeId: string; name: string; city: string; code: string };
+type NewCode = { officeId: string; name: string; city: string; code: string; password: string };
 
 /**
  * Admin page for Realt AI Work: add an agency once it has paid, hand it the
@@ -59,10 +59,16 @@ export function BrokerOfficesAdmin() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ name, city }),
       });
-      const data = (await response.json()) as { office?: BrokerOfficeAdmin; code?: string; error?: string };
-      if (response.ok && data.office && data.code) {
+      const data = (await response.json()) as { office?: BrokerOfficeAdmin; code?: string; password?: string; error?: string };
+      if (response.ok && data.office && data.code && data.password) {
         setOffices((prev) => [data.office as BrokerOfficeAdmin, ...prev]);
-        setNewCode({ officeId: data.office.id, name: data.office.name, city: data.office.city, code: data.code });
+        setNewCode({
+          officeId: data.office.id,
+          name: data.office.name,
+          city: data.office.city,
+          code: data.code,
+          password: data.password,
+        });
         setName("");
         setCity("");
         return;
@@ -85,8 +91,8 @@ export function BrokerOfficesAdmin() {
       });
       if (!response.ok) throw new Error();
       if ("resetCode" in body) {
-        const data = (await response.json()) as { code: string };
-        setNewCode({ officeId: office.id, name: office.name, city: office.city, code: data.code });
+        const data = (await response.json()) as { code: string; password: string };
+        setNewCode({ officeId: office.id, name: office.name, city: office.city, code: data.code, password: data.password });
       } else {
         setOffices((prev) => prev.map((o) => (o.id === office.id ? { ...o, active: body.active } : o)));
       }
@@ -269,7 +275,7 @@ export function BrokerOfficesAdmin() {
 function CodeCard({ code, onDone }: { code: NewCode; onDone: () => void }) {
   const t = useTranslations("admin");
   const [copied, setCopied] = useState(false);
-  const loginText = t("copyText", { name: code.name, city: code.city, code: code.code });
+  const loginText = t("copyText", { name: code.name, code: code.code, password: code.password });
 
   async function copy() {
     try {
@@ -292,6 +298,9 @@ function CodeCard({ code, onDone }: { code: NewCode; onDone: () => void }) {
       </div>
       <p className="select-all rounded-xl bg-background px-4 py-3 text-center font-mono text-2xl font-semibold tracking-[0.2em]">
         {code.code}
+      </p>
+      <p className="select-all rounded-xl bg-background px-4 py-3 text-center font-mono text-xl font-semibold tracking-[0.15em]">
+        {code.password}
       </p>
       <div className="flex flex-wrap gap-2">
         <Button type="button" onClick={() => void copy()}>

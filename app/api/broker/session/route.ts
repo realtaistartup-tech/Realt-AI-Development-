@@ -16,8 +16,8 @@ const RATE_WINDOW_MS = 60_000;
 
 const loginSchema = z.object({
   name: z.string().trim().min(1).max(120),
-  city: z.string().trim().min(1).max(80),
   code: z.string().trim().min(1).max(64),
+  password: z.string().min(1).max(128),
 });
 
 const cookieOptions = {
@@ -34,7 +34,7 @@ export async function GET(request: Request) {
   return NextResponse.json({ office });
 }
 
-/** Sign in an agency with its name, town and access code. */
+/** Sign in an agency with its name, access code and password. */
 export async function POST(request: Request) {
   const { allowed } = await checkRateLimit(`broker-login:${getClientKey(request)}`, RATE_LIMIT, RATE_WINDOW_MS);
   if (!allowed) return NextResponse.json({ error: "tooMany" }, { status: 429 });
@@ -49,7 +49,7 @@ export async function POST(request: Request) {
   const parsed = loginSchema.safeParse(body);
   if (!parsed.success) return NextResponse.json({ error: "invalid" }, { status: 400 });
 
-  const office = await verifyOffice(parsed.data.name, parsed.data.city, parsed.data.code);
+  const office = await verifyOffice(parsed.data.name, parsed.data.code, parsed.data.password);
   const token = office ? createBrokerSession(office.id) : null;
   if (!office || !token) return NextResponse.json({ error: "invalid" }, { status: 401 });
 

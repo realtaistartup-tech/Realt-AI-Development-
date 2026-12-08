@@ -38,7 +38,7 @@ type LoadState =
 
 /** Order the chat's lifestyle answers are shown in (matches the assistant's question order). */
 const PROFILE_ORDER = [
-  "reason", "current", "pets", "hobbies", "network", "networkAddress", "work", "workAddress", "transport", "parking", "vibe", "schools", "future",
+  "reason", "current", "pets", "hobbies", "hobbyAddress", "network", "networkAddress", "work", "workAddress", "transport", "parking", "vibe", "schools", "future",
   "housing", "outdoor", "environment", "accessibility", "condition", "contract", "rentalTerms", "mustHaves",
   "moveIn", "stayLength", "financing", "monthly", "moneyPriority",
 ] as const;

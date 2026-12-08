@@ -50,8 +50,8 @@ export function BrokerWorkspace() {
 function BrokerLogin({ onSignedIn }: { onSignedIn: (office: BrokerOfficeInfo) => void }) {
   const t = useTranslations("assistant.brokerLogin");
   const [name, setName] = useState("");
-  const [city, setCity] = useState("");
   const [code, setCode] = useState("");
+  const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<LoginError | null>(null);
 
@@ -64,7 +64,7 @@ function BrokerLogin({ onSignedIn }: { onSignedIn: (office: BrokerOfficeInfo) =>
       const response = await fetch("/api/broker/session", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name, city, code }),
+        body: JSON.stringify({ name, code, password }),
       });
       const data = (await response.json()) as { office?: BrokerOfficeInfo; error?: string };
       if (response.ok && data.office) {
@@ -107,18 +107,6 @@ function BrokerLogin({ onSignedIn }: { onSignedIn: (office: BrokerOfficeInfo) =>
             />
           </div>
           <div className="space-y-1.5">
-            <Label htmlFor="broker-city">{t("city")}</Label>
-            <Input
-              id="broker-city"
-              value={city}
-              onChange={(event) => setCity(event.target.value)}
-              placeholder={t("cityPlaceholder")}
-              autoComplete="address-level2"
-              required
-              maxLength={80}
-            />
-          </div>
-          <div className="space-y-1.5">
             <Label htmlFor="broker-code">{t("code")}</Label>
             <Input
               id="broker-code"
@@ -131,6 +119,19 @@ function BrokerLogin({ onSignedIn }: { onSignedIn: (office: BrokerOfficeInfo) =>
               maxLength={64}
             />
           </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="broker-password">{t("password")}</Label>
+            <Input
+              id="broker-password"
+              type="password"
+              value={password}
+              onChange={(event) => setPassword(event.target.value)}
+              placeholder={t("passwordPlaceholder")}
+              autoComplete="current-password"
+              required
+              maxLength={128}
+            />
+          </div>
 
           {error && (
             <p role="alert" className="text-sm text-destructive">
@@ -141,7 +142,7 @@ function BrokerLogin({ onSignedIn }: { onSignedIn: (office: BrokerOfficeInfo) =>
           <Button
             type="submit"
             className="w-full"
-            disabled={busy || !name.trim() || !city.trim() || !code.trim()}
+            disabled={busy || !name.trim() || !code.trim() || !password}
           >
             {busy && <Loader2 className="motion-ok mr-2 h-4 w-4 animate-spin" aria-hidden="true" />}
             {busy ? t("submitting") : t("submit")}

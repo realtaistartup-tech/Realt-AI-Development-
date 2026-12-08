@@ -65,12 +65,13 @@ export function useNearby(
   const parking = profile?.parking ?? "";
   const workAddress = profile?.workAddress ?? "";
   const networkAddress = profile?.networkAddress ?? "";
+  const hobbyAddress = profile?.hobbyAddress ?? "";
   const [state, setState] = useState<NearbyState>(EMPTY);
 
   useEffect(() => {
     if (!enabled) return;
     const controller = new AbortController();
-    const answers = { hobbies, transport, parking, workAddress, networkAddress };
+    const answers = { hobbies, transport, parking, workAddress, networkAddress, hobbyAddress };
     const home: [number, number] = [longitude, latitude];
     const categories = pickCategories(answers);
     const personal = personalPlaces(answers);
@@ -133,7 +134,7 @@ export function useNearby(
       );
     });
     return () => controller.abort();
-  }, [enabled, latitude, longitude, hobbies, transport, parking, workAddress, networkAddress, travel]);
+  }, [enabled, latitude, longitude, hobbies, transport, parking, workAddress, networkAddress, hobbyAddress, travel]);
 
   return state;
 }

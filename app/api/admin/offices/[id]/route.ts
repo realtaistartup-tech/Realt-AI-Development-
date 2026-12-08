@@ -11,7 +11,7 @@ const patchSchema = z.union([
 
 type Context = { params: Promise<{ id: string }> };
 
-/** Switch an agency on or off, or give it a new access code. */
+/** Switch an agency on or off, or give it a new access code and password. */
 export async function PATCH(request: Request, { params }: Context) {
   const denied = await adminGuard();
   if (denied) return denied;
@@ -26,8 +26,8 @@ export async function PATCH(request: Request, { params }: Context) {
   if (!parsed.success) return NextResponse.json({ error: "invalid" }, { status: 400 });
   try {
     if ("resetCode" in parsed.data) {
-      const code = await resetOfficeCode(id);
-      return code ? NextResponse.json({ code }) : NextResponse.json({ error: "notFound" }, { status: 404 });
+      const login = await resetOfficeCode(id);
+      return login ? NextResponse.json(login) : NextResponse.json({ error: "notFound" }, { status: 404 });
     }
     const updated = await setOfficeActive(id, parsed.data.active);
     return updated ? NextResponse.json({ ok: true }) : NextResponse.json({ error: "notFound" }, { status: 404 });

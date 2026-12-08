@@ -74,6 +74,7 @@ export function NearbyPanel({
     charging: t("categories.charging"),
     work: t("categories.work"),
     people: t("categories.people"),
+    hobby: t("categories.hobby"),
   };
   const modes: { id: TravelMode; label: string; icon: LucideIcon }[] = [
     { id: "foot", label: t("modeButtons.foot"), icon: Footprints },

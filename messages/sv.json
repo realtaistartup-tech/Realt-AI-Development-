@@ -17,7 +17,8 @@
     "copyright": "© {year} Realt AI. Alla rättigheter förbehållna.",
     "privacyLink": "Integritetspolicy",
     "termsLink": "Användarvillkor",
-    "contactHeading": "Kontakt",
+    "contactHeading": "Kontakta oss",
+    "contactIntro": "Kontakta vår vd och huvudutvecklare för frågor, partnerskap och annat.",
     "followHeading": "Följ oss",
     "instagram": "Instagram",
     "tiktok": "TikTok",
@@ -187,7 +188,7 @@
       },
       "s2": {
         "title": "Svara på grunderna",
-        "description": "Realt AI frågar först var du vill bo och sedan om du vill hyra eller köpa."
+        "description": "Realt AI frågar först var du vill bo, om du vill hyra eller köpa och vilken typ av bostad du söker."
       },
       "s3": {
         "title": "Gå djupare",
@@ -223,6 +224,7 @@
     "contact": {
       "heading": "Kontakta oss",
       "description": "Frågor, idéer eller vill du testa Realt AI tidigt? Skriv till oss.",
+      "person": "Kontakta vår vd och huvudutvecklare",
       "subject": "Hej Realt AI",
       "business": "Är du mäklare, hyresvärd eller företag och vill veta mer? Skriv till oss, så berättar vi hur ett samarbete kan se ut."
     },
@@ -233,16 +235,16 @@
       "images": {
         "logo": "Realt AI Work-logotypen",
         "skyscrapers": "Höga kontorsbyggnader i glas sedda underifrån",
-        "agentPhone": "Mäklare i kostym som pratar i telefon utanför en kontorsbyggnad",
-        "site": "Byggarbetare samlade på en stor byggarbetsplats",
-        "handshake": "Mäklare som skakar hand med en kund vid ett bord"
+        "viewing": "Mäklare som visar en ljus bostad för ett par",
+        "site": "Byggkranar i siluett mot kvällshimlen",
+        "keys": "Nycklarna till ett nytt hem lämnas över i dörren"
       },
       "status": "Just nu i arbete: Realt AI Work för mäklare",
       "card": {
         "title": "Så hjälper vi mäklare",
         "more": "Läs mer",
         "less": "Visa mindre",
-        "text": "Vi börjar med mäklarna. Med Realt AI Work kan mäklaren gå igenom en köpares behov tillsammans med kunden och matcha dem mot kontorets egna bostäder. Resultatet blir en tydlig beslutsrapport som visar vad som passar bäst och varför."
+        "text": "Byggs just nu. Vi visar mer när det är klart."
       }
     }
   },
@@ -280,6 +282,7 @@
       },
       "commute": {
         "question": "Hur vill du ta dig fram, och hur lång pendling accepterar du som mest?",
+        "questionTime": "Hur lång restid till jobbet eller skolan är okej som mest?",
         "mode": "Färdsätt",
         "maxMinutes": "Maximal pendlingstid (minuter)"
       },
@@ -444,7 +447,7 @@
         "minutes": "{minutes} min",
         "unnamed": "Plats utan namn",
         "searching": "Letar…",
-        "unavailable": "Kunde inte hämtas just nu",
+        "unavailable": "Sökningen svarar inte just nu. Skriv adressen i chatten så hittas stället säkert.",
         "notFound": "Hittade inte adressen",
         "approx": "ca {value}",
         "hours": "{hours} h",
@@ -478,7 +481,8 @@
           "hospital": "Sjukhus",
           "transit": "Hållplats",
           "work": "Jobb eller skola",
-          "people": "Familj och vänner"
+          "people": "Familj och vänner",
+          "hobby": "Fritid"
         }
       },
       "f": {
@@ -1050,7 +1054,7 @@
         {
           "heading": "Vilka vi är",
           "paragraphs": [
-            "Realt AI ([juridiskt företagsnamn att läggas till]) driver den här webbplatsen som en AI-first beslutsassistent för bostäder. Vid frågor om denna policy eller dina uppgifter, kontakta [kontakt-e-post att läggas till]."
+            "Realt AI ([juridiskt företagsnamn att läggas till]) driver den här webbplatsen som en AI-first beslutsassistent för bostäder. Vid frågor om denna policy eller dina uppgifter, kontakta filip@realtai.tech."
           ]
         },
         {
@@ -1068,7 +1072,7 @@
           "heading": "Hur vi använder din information",
           "paragraphs": [
             "För att driva tjänstens kärna: förstå dina prioriteringar, ta fram förklarbara bostadsmatchningar och visa området runt bostäderna på en karta.",
-            "Under utvecklingen kan det du skriver i chatten skickas till en AI-leverantör (för närvarande Google Gemini) för att tolka svaren. Utvecklingen använder bara testdata. Innan lanseringen byter vi till en betald tjänst där det du skriver inte används för att träna leverantörens modeller. Om ingen AI-leverantör är inkopplad tolkas svaren helt på vår egen server.",
+            "Just nu är ingen AI-leverantör inkopplad: dina svar tolkas helt på vår egen server. När vi kopplar in en blir det en betald tjänst där det du skriver inte används för att träna leverantörens modeller, och vi uppdaterar den här policyn först.",
             "Kartan hämtar kartbilder och platsinformation från OpenFreeMap och OpenStreetMap. Adresser du lägger till skickas till OpenStreetMaps tjänst Nominatim för att hitta platsen, och vägberäkningar görs hos en öppen vägtjänst baserad på OpenStreetMap. Satellitbilder kommer från Esri."
           ]
         },
@@ -1076,7 +1080,7 @@
           "heading": "Var din information lagras",
           "paragraphs": [
             "Chatthistoriken och dina svar sparas i din egen webbläsare. Konton, sparade sökningar och väntelistan sparas i vår databas hos Supabase (inom EU).",
-            "Mäklarkontor som använder Realt AI Work loggar in med en tillgångskod. Koden sparas bara i hashad form, och kontorets chattar sparas i webbläsaren på kontoret."
+            "Mäklarkontor som använder Realt AI Work loggar in med en tillgångskod och ett lösenord. Båda sparas bara i hashad form, och kontorets chattar sparas i webbläsaren på kontoret."
           ]
         },
         {
@@ -1114,7 +1118,7 @@
         {
           "heading": "Kontakta oss",
           "paragraphs": [
-            "[Kontakt-e-post att läggas till]"
+            "filip@realtai.tech"
           ]
         }
       ]
@@ -1181,7 +1185,7 @@
         {
           "heading": "Kontakta oss",
           "paragraphs": [
-            "[Kontakt-e-post att läggas till]"
+            "filip@realtai.tech"
           ]
         }
       ]
@@ -1195,6 +1199,11 @@
     "placeholder": "Beskriv din drömbostad…",
     "inputLabel": "Ditt meddelande",
     "send": "Skicka",
+    "voiceStart": "Prata in ditt svar",
+    "voiceStop": "Sluta lyssna",
+    "suggestPlace1": "Södermalm, Stockholm",
+    "suggestPlace2": "Centrala Göteborg",
+    "suggestPlace3": "Västra Hamnen, Malmö",
     "thinking": "Tänker…",
     "summaryIntro": "Tack! Så här har jag förstått dig. Kontrollera och justera innan jag letar matchningar.",
     "emptyHeading": "Vilken bostad letar du efter?",
@@ -1322,6 +1331,11 @@
     "currentOwn": "Jag äger min bostad",
     "currentStudent": "Studentbostad",
     "profile_current": "Bor nu",
+    "ask_hobbyAddress": "Vill du skriva adressen till ställena du brukar gå till på fritiden, till exempel ditt gym eller din klubb? Då visar jag vägen dit från varje bostad, och sökningen blir säkrare. Skriv till exempel ”Gym: Storgatan 5, Hultsfred”. Flera adresser skiljer du med semikolon. Är du ny i stan? Tryck på knappen, så hittar jag nya ställen nära varje bostad.",
+    "why_hobbyAddress": "Därför frågar jag: med adressen ser du exakt hur långt det blir till dina egna ställen, inte bara till de närmaste.",
+    "placeholder_hobbyAddress": "t.ex. Gym: Storgatan 5, Hultsfred; Padel: Industrigatan 3, Hultsfred",
+    "profile_hobbyAddress": "Adresser till fritidsställen",
+    "hobbyFindForMe": "Hitta nya ställen åt mig",
     "ask_networkAddress": "Vill du lägga till adressen till familj eller vänner? Då visar jag på kartan hur långt det är och vilken väg du tar dit från varje bostad. Skriv till exempel ”Mamma: Storgatan 5, Lund”. Flera adresser skiljer du med semikolon.",
     "placeholder_networkAddress": "t.ex. Mamma: Storgatan 5, Lund; Alex: Möllevångsgatan 12, Malmö",
     "why_networkAddress": "Därför frågar jag: då kan jag visa restiden till dem du träffar mest. Adresserna används bara för din karta.",
@@ -1570,24 +1584,27 @@
     "brokerLogin": {
       "eyebrow": "Realt AI Work",
       "title": "Logga in ditt mäklarkontor",
-      "subtitle": "Använd uppgifterna och tillgångskoden ni fick från Realt AI.",
+      "subtitle": "Använd namnet, koden och lösenordet ni fick från Realt AI.",
       "office": "Mäklarbyråns namn",
       "officePlaceholder": "t.ex. Realt Testmäkleri",
-      "city": "Ort",
-      "cityPlaceholder": "t.ex. Stockholm",
       "code": "Tillgångskod",
       "codePlaceholder": "XXXX-XXXX-XXXX",
+      "password": "Lösenord",
+      "passwordPlaceholder": "Lösenordet ni fick från Realt AI",
       "submit": "Logga in",
       "submitting": "Loggar in…",
-      "error_invalid": "Uppgifterna stämmer inte. Kontrollera namn, ort och kod.",
+      "error_invalid": "Uppgifterna stämmer inte. Kontrollera namn, kod och lösenord.",
       "error_tooMany": "För många försök. Vänta en minut och försök igen.",
       "error_unavailable": "Inloggningen är inte tillgänglig just nu.",
       "error_generic": "Något gick fel. Försök igen.",
       "privacy": "Chatten sparas i er webbläsare. En rapport ni delar sparas hos oss inom EU i 30 dagar. Skriv aldrig personnummer eller hälsouppgifter. Vi säljer aldrig era kunders uppgifter och tränar ingen AI på dem.",
-      "help": "Saknar ni kod? Kontakta Realt AI så hjälper vi er.",
+      "help": "Saknar ni kod eller lösenord? Kontakta Realt AI så hjälper vi er.",
       "back": "Till Realt AI för bostadssökare"
     },
     "broker": {
+      "ask_hobbyAddress": "Vill ni skriva adressen till ställena kunden brukar gå till på fritiden, till exempel gymmet eller klubben? Då visar jag vägen dit från varje bostad, och sökningen blir säkrare. Skriv till exempel ”Gym: Storgatan 5, Hultsfred”. Flera adresser skiljer ni med semikolon. Är kunden ny på orten? Tryck på knappen, så hittar jag nya ställen nära varje bostad.",
+      "why_hobbyAddress": "Därför frågar jag: med adressen ser kunden exakt hur långt det blir till sina egna ställen, inte bara till de närmaste.",
+      "hobbyFindForMe": "Hitta nya ställen åt kunden",
       "ask_environment_house": "Vad är viktigt för kunden när det gäller ljus och ljud?",
       "ask_accessibility_house": "Har kunden eller någon i hushållet särskilda behov, som inga trappsteg eller nära till vården?",
       "sectionLife": "Kundens vardag",
@@ -1688,7 +1705,8 @@
             "question": "Vad har kunden för budget?"
           },
           "commute": {
-            "question": "Hur vill kunden ta sig fram, och hur lång pendling accepterar kunden som mest?"
+            "question": "Hur vill kunden ta sig fram, och hur lång pendling accepterar kunden som mest?",
+            "questionTime": "Hur lång restid till jobbet eller skolan är okej för kunden som mest?"
           },
           "space": {
             "question": "Hur många sovrum och badrum behöver kunden minst, och ungefär hur många kvadratmeter?"
@@ -1828,7 +1846,7 @@
   "admin": {
     "metaTitle": "Admin",
     "title": "Mäklarkontor",
-    "subtitle": "Lägg till ett kontor när de har betalat och skicka koden till dem. Koden visas bara en gång.",
+    "subtitle": "Lägg till ett kontor när de har betalat och skicka inloggningen till dem. Kod och lösenord visas bara en gång.",
     "loading": "Hämtar kontor…",
     "forbiddenTitle": "Ingen åtkomst",
     "forbiddenText": "Logga in med ett administratörskonto för att se den här sidan.",
@@ -1844,20 +1862,20 @@
     "namePlaceholder": "t.ex. Fastighetsbyrån Södermalm",
     "city": "Ort",
     "cityPlaceholder": "t.ex. Stockholm",
-    "create": "Skapa och få kod",
-    "codeTitle": "Kod till {name}",
-    "codeText": "Skicka koden till kontoret nu. Den sparas inte och kan inte visas igen. Tappar de bort den skapar du en ny.",
+    "create": "Skapa och få inloggning",
+    "codeTitle": "Inloggning till {name}",
+    "codeText": "Överst koden, under den lösenordet. Skicka dem till kontoret nu. De sparas inte och kan inte visas igen. Tappar de bort dem skapar du nya.",
     "copy": "Kopiera inloggningsuppgifter",
     "copied": "Kopierat",
     "done": "Klar",
-    "copyText": "Inloggning till Realt AI Work\nMäklarbyråns namn: {name}\nOrt: {city}\nTillgångskod: {code}",
+    "copyText": "Inloggning till Realt AI Work\nMäklarbyråns namn: {name}\nTillgångskod: {code}\nLösenord: {password}",
     "listTitle": "Kontor ({count})",
     "empty": "Inga kontor än. Lägg till det första ovanför.",
     "statusActive": "Aktiv",
     "statusOff": "Avstängd",
     "turnOff": "Stäng av",
     "turnOn": "Slå på",
-    "newCode": "Ny kod",
+    "newCode": "Ny kod och lösenord",
     "deleteLabel": "Ta bort {name}",
     "confirmDelete": "Ja, ta bort",
     "cancel": "Avbryt"

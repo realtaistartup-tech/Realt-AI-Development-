@@ -157,7 +157,9 @@ function mustHavesFromAnswer(text: string): string[] {
   for (const clause of lines.join(".").split(/[.,;!?\n]|\boch\b|\band\b/)) {
     if (NEGATION.test(clause)) continue;
     for (const [needles, item] of MUST_HAVE_WORDS) {
-      if (needles.some((needle) => clause.includes(needle)) && !found.includes(item)) found.push(item);
+      // Whole words from the start, so "dishwasher" is not also a "washer".
+      const named = needles.some((needle) => new RegExp(`(?:^|[^a-zåäö])${needle}`).test(clause));
+      if (named && !found.includes(item)) found.push(item);
     }
   }
   // "Needs a lift" in the access question is a need, not a wish.
@@ -231,7 +233,8 @@ export function extractPrioritiesHeuristically(freeText: string): HeuristicExtra
   };
   const bedroomRange = text.match(/(\d+)\s*[-–]\s*(\d+)\s*(?:bed|bedroom|br|sovrum)/);
   const bedroomMatch = text.match(new RegExp(`\\b${NUM}${FILL}\\s+(?:bedrooms?|beds?|br|sovrum)\\b`));
-  const roomMatch = text.match(/(\d+)\s*(?:rum|rok)\b/);
+  // "2 rum", "2 rok" or "2 rooms": Swedish counting, so the living room is one of them.
+  const roomMatch = text.match(/(\d+)\s*(?:rum|rok|rooms?)\b/);
   const roomTypeMatch = text.match(/\b(ettan|tvåa|trea|femma)\b/);
   const fourRoomMatch = /\b(?:en|ett)\s+fyra\b/.test(text);
   if (bedroomRange) {
@@ -287,7 +290,7 @@ export function extractPrioritiesHeuristically(freeText: string): HeuristicExtra
   if (["historic","character","period property","old building","pre-war","historisk","sekelskifte","äldre fastighet","gammal byggnad","karaktär"].some((w) => text.includes(w))) addTag("historic-character");
   if (["flexible","short-term","short term","may relocate","might relocate","flexibelt boende","korttid","kanske flytta","kan komma att flytta"].some((w) => text.includes(w))) addTag("flexible-tenure");
   if (["forever home","settle down","long-term home","buying","evighetshem","bosätta oss","långsiktigt boende"].some((w) => text.includes(w))) addTag("long-term-ownership");
-  if (["growing family","planning a family","more kids","expecting","want kids","future kids","växande familj","fler barn","planerar barn","vill ha barn"].some((w) => text.includes(w))) addTag("family-growth-planned");
+  if (["growing family","planning a family","more kids","expecting","want kids","future kids","växande familj","fler barn","planerar barn","vill ha barn","have kids","skaffa barn","få barn"].some((w) => text.includes(w))) addTag("family-growth-planned");
   if (["parking","garage","parkering","p-plats","ev charging","laddplats"].some((w) => text.includes(w))) addMustHave("parking");
   for (const item of mustHavesFromAnswer(text)) {
     // A garage already counts as parking (see canonicalTagsWithImplied); keep one chip, not two.
@@ -295,7 +298,9 @@ export function extractPrioritiesHeuristically(freeText: string): HeuristicExtra
     addMustHave(item);
   }
 
-  const schoolsMentioned = text.includes("school") || text.includes("skol");
+  // The "work or school address" label is ours, not the person asking for schools.
+  const schoolText = text.replace(/work or school address:/g, "");
+  const schoolsMentioned = schoolText.includes("school") || schoolText.includes("skol");
   if (schoolsMentioned) priorities.weights = priorities.weights.map((w) => w.category === "schools" ? { ...w, importance: 5 } : w);
   const safetyMentioned = ["safe","safety","säker","trygg"].some((w) => text.includes(w));
   if (safetyMentioned) priorities.weights = priorities.weights.map((w) => w.category === "safety" ? { ...w, importance: 5 } : w);
